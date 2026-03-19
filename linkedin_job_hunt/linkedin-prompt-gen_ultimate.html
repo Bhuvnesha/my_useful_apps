@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LinkedIn Magic Prompt Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #050a0f;
+    --surface: #0c1520;
+    --surface2: #101e2d;
+    --border: #1a3050;
+    --accent: #00f5c4;
+    --accent2: #0090ff;
+    --accent3: #ff3c6e;
+    --text: #c8dff0;
+    --muted: #4a6a88;
+    --glow: rgba(0, 245, 196, 0.15);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* animated bg grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,196,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,196,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridScroll 20s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridScroll {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(40px, 40px); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #00f5c410, #0090ff10);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.2s; }
+  .card:nth-child(4) { animation-delay: 0.3s; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Language grid */
+  .lang-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .lang-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+    user-select: none;
+    position: relative;
+  }
+
+  .lang-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 245, 196, 0.15);
+  }
+
+  .lang-chip.active {
+    background: rgba(0, 245, 196, 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0, 245, 196, 0.2);
+  }
+
+  /* Post type */
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+
+  .type-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .type-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+
+  .type-card.active {
+    background: rgba(0, 144, 255, 0.12);
+    border-color: var(--accent2);
+    box-shadow: 0 0 12px rgba(0, 144, 255, 0.2);
+  }
+
+  .type-icon { font-size: 22px; margin-bottom: 6px; }
+  .type-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .type-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Tone row */
+  .tone-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tone-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    transition: all 0.2s;
+  }
+
+  .tone-btn:hover { color: var(--text); border-color: var(--accent3); }
+
+  .tone-btn.active {
+    background: rgba(255, 60, 110, 0.12);
+    border-color: var(--accent3);
+    color: var(--accent3);
+  }
+
+  /* Generate button */
+  .generate-btn {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #000;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .generate-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #fff2, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,245,196,0.35); }
+  .generate-btn:hover::before { opacity: 1; }
+  .generate-btn:active { transform: translateY(0); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Output */
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 24px;
+    position: relative;
+    box-shadow: 0 0 32px rgba(0, 245, 196, 0.08);
+    display: none;
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .output-card.visible { display: block; }
+
+  .output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .output-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .copy-btn {
+    background: rgba(0,245,196,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .copy-btn:hover { background: rgba(0,245,196,0.2); }
+
+  .output-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* LinkedIn preview */
+  .li-preview {
+    margin-top: 20px;
+    background: #1b2838;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #2a3f5f;
+  }
+
+  .li-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .li-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  .li-name { font-size: 13px; font-weight: 700; color: #e0ecff; font-family: 'Syne', sans-serif; }
+  .li-role { font-size: 11px; color: #5a7a9a; }
+
+  .li-body { font-size: 13px; line-height: 1.7; color: #c8d8ee; white-space: pre-wrap; }
+
+  .li-actions {
+    display: flex; gap: 20px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #1e3050;
+    color: #4a6a88;
+    font-size: 11px;
+  }
+
+  .li-action { cursor: pointer; transition: color 0.2s; }
+  .li-action:hover { color: var(--accent2); }
+
+  /* Spinner */
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid #000;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Hashtags */
+  .hashtag { color: var(--accent2); }
+
+  /* Emoji burst animation */
+  @keyframes burst {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: scale(2) rotate(180deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">✦ Magic Prompt Generator</div>
+    <h1>LinkedIn Post Forge</h1>
+    <p class="subtitle">// for developers & tech creators</p>
+  </header>
+
+  <!-- Step 1: Language/Framework -->
+  <div class="card">
+    <div class="section-label">01 · Pick your stack</div>
+    <div class="lang-grid" id="langGrid"></div>
+  </div>
+
+  <!-- Step 2: Post Type -->
+  <div class="card">
+    <div class="section-label">02 · Post type</div>
+    <div class="type-grid" id="typeGrid"></div>
+  </div>
+
+  <!-- Step 3: Tone -->
+  <div class="card">
+    <div class="section-label">03 · Tone of voice</div>
+    <div class="tone-row" id="toneRow"></div>
+  </div>
+
+  <!-- Step 4: Extra context -->
+  <div class="card">
+    <div class="section-label">04 · Extra context (optional)</div>
+    <textarea id="contextInput" placeholder="e.g. I just built a REST API with Node.js and Express that handles 10k req/sec..." style="width:100%;background:#0c1520;border:1px solid #1a3050;border-radius:8px;color:#c8dff0;font-family:'Space Mono',monospace;font-size:12px;padding:14px;resize:vertical;min-height:80px;outline:none;line-height:1.7;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='#1a3050'"></textarea>
+  </div>
+
+  <button class="generate-btn" id="generateBtn" onclick="generatePrompt()">
+    ✦ Generate LinkedIn Post
+  </button>
+
+  <!-- Output -->
+  <div class="output-card" id="outputCard">
+    <div class="output-header">
+      <span class="output-label">✦ Generated Post</span>
+      <button class="copy-btn" onclick="copyPost()">[ Copy ]</button>
+    </div>
+    <div class="output-text" id="outputText"></div>
+
+    <div class="li-preview">
+      <div class="li-meta">
+        <div class="li-avatar">👨‍💻</div>
+        <div>
+          <div class="li-name">You · Developer</div>
+          <div class="li-role">Software Engineer · Just now</div>
+        </div>
+      </div>
+      <div class="li-body" id="liPreview"></div>
+      <div class="li-actions">
+        <span class="li-action">👍 Like</span>
+        <span class="li-action">💬 Comment</span>
+        <span class="li-action">🔁 Repost</span>
+        <span class="li-action">📤 Send</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LANGS = [
+  { name: 'Python', emoji: '🐍' },
+  { name: 'JavaScript', emoji: '⚡' },
+  { name: 'TypeScript', emoji: '🔷' },
+  { name: 'Rust', emoji: '🦀' },
+  { name: 'Go', emoji: '🐹' },
+  { name: 'Java', emoji: '☕' },
+  { name: 'Kotlin', emoji: '🔶' },
+  { name: 'Swift', emoji: '🦉' },
+  { name: 'C++', emoji: '⚙️' },
+  { name: 'C#', emoji: '🎯' },
+  { name: 'PHP', emoji: '🐘' },
+  { name: 'Ruby', emoji: '💎' },
+  { name: 'Scala', emoji: '🌀' },
+  { name: 'Elixir', emoji: '💧' },
+  { name: 'Haskell', emoji: '𝝺' },
+  { name: 'R', emoji: '📊' },
+  { name: 'React', emoji: '⚛️' },
+  { name: 'Vue', emoji: '💚' },
+  { name: 'Angular', emoji: '🔺' },
+  { name: 'Svelte', emoji: '🔥' },
+  { name: 'Next.js', emoji: '▲' },
+  { name: 'Node.js', emoji: '🟢' },
+  { name: 'Django', emoji: '🎸' },
+  { name: 'FastAPI', emoji: '🚀' },
+  { name: 'Spring', emoji: '🌱' },
+  { name: 'Rails', emoji: '🚂' },
+  { name: 'Laravel', emoji: '🌟' },
+  { name: 'Flutter', emoji: '🦋' },
+  { name: 'GraphQL', emoji: '◉' },
+  { name: 'Docker', emoji: '🐳' },
+  { name: 'Kubernetes', emoji: '⎈' },
+  { name: 'TensorFlow', emoji: '🧠' },
+  { name: 'PyTorch', emoji: '🔥' },
+  { name: 'AWS', emoji: '☁️' },
+];
+
+const POST_TYPES = [
+  { icon: '💡', name: 'Tip & Trick', desc: 'Quick insight to share' },
+  { icon: '🧵', name: 'Thread / Story', desc: 'Multi-part narrative' },
+  { icon: '⚔️', name: 'Hot Take', desc: 'Bold opinion' },
+  { icon: '🎓', name: 'Tutorial', desc: 'Step-by-step guide' },
+  { icon: '🏆', name: 'Achievement', desc: 'Milestone to celebrate' },
+  { icon: '❓', name: 'Question', desc: 'Spark discussion' },
+  { icon: '🔍', name: 'Deep Dive', desc: 'Technical analysis' },
+  { icon: '📈', name: 'Career Lesson', desc: 'Growth & experience' },
+];
+
+const TONES = ['Enthusiastic', 'Professional', 'Casual', 'Witty', 'Inspirational', 'Analytical', 'Controversial', 'Humble'];
+
+let selectedLangs = new Set();
+let selectedType = null;
+let selectedTone = null;
+
+// Build UI
+const langGrid = document.getElementById('langGrid');
+LANGS.forEach(l => {
+  const chip = document.createElement('div');
+  chip.className = 'lang-chip';
+  chip.textContent = l.emoji + ' ' + l.name;
+  chip.dataset.name = l.name;
+  chip.onclick = () => {
+    if (selectedLangs.has(l.name)) {
+      selectedLangs.delete(l.name);
+      chip.classList.remove('active');
+    } else {
+      selectedLangs.add(l.name);
+      chip.classList.add('active');
+    }
+  };
+  langGrid.appendChild(chip);
+});
+
+const typeGrid = document.getElementById('typeGrid');
+POST_TYPES.forEach(t => {
+  const card = document.createElement('div');
+  card.className = 'type-card';
+  card.innerHTML = `<div class="type-icon">${t.icon}</div><div class="type-name">${t.name}</div><div class="type-desc">${t.desc}</div>`;
+  card.onclick = () => {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    selectedType = t;
+  };
+  typeGrid.appendChild(card);
+});
+
+const toneRow = document.getElementById('toneRow');
+TONES.forEach(t => {
+  const btn = document.createElement('button');
+  btn.className = 'tone-btn';
+  btn.textContent = t;
+  btn.onclick = () => {
+    document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedTone = t;
+  };
+  toneRow.appendChild(btn);
+});
+
+// Template engine
+function generatePrompt() {
+  const langs = [...selectedLangs];
+  if (!langs.length) { alert('Pick at least one language or framework!'); return; }
+  if (!selectedType) { alert('Choose a post type!'); return; }
+  if (!selectedTone) { alert('Select a tone!'); return; }
+
+  const context = document.getElementById('contextInput').value.trim();
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating...';
+
+  setTimeout(() => {
+    const post = buildPost(langs, selectedType, selectedTone, context);
+    showOutput(post);
+    btn.disabled = false;
+    btn.innerHTML = '✦ Regenerate Post';
+  }, 900);
+}
+
+function buildPost(langs, type, tone, context) {
+  const langStr = langs.join(' + ');
+  const primaryLang = langs[0];
+
+  const hashtags = langs.map(l => '#' + l.replace('.', '').replace('/', '')).join(' ') + ' #programming #developer #tech #LinkedIn';
+
+  const templates = {
+    'Tip & Trick': {
+      'Enthusiastic': `🚀 ${primaryLang} tip that will BLOW your mind!\n\nAfter working with ${langStr} for years, here's one pattern I wish I knew earlier:\n\n${context || `When building with ${primaryLang}, most devs overlook one crucial thing — and it's costing them hours every week.`}\n\n✅ Here's what to do instead:\n→ Understand the fundamentals deeply\n→ Write clean, readable code first\n→ Optimize only when needed\n→ Document your "why", not just your "what"\n\nI've saved countless hours using this approach with ${langStr}.\n\nSave this post for when you need it! 💾\n\n${hashtags}`,
+
+      'Professional': `A quick but powerful ${primaryLang} best practice:\n\n${context || `Working extensively with ${langStr}, I've noticed that the most impactful improvements rarely come from complex solutions.`}\n\nThe principle:\n• Clarity over cleverness\n• Consistent patterns across your codebase\n• Measure before optimizing\n• Review code as if reading it for the first time\n\nThis applies whether you're working in ${langStr} or any other stack.\n\nWhat's your #1 tip when working with ${primaryLang}? Drop it below. 👇\n\n${hashtags}`,
+
+      'Witty': `Hot take: you don't need 10 years of ${primaryLang} experience.\n\nYou need this one trick. 🎩\n\n${context || `After shipping dozens of ${langStr} projects, I've learned that great code isn't about syntax — it's about intent.`}\n\n(Okay, fine — and maybe a decent README)\n\n→ Name things honestly\n→ Make the happy path obvious\n→ Let errors scream loudly\n→ Coffee ≠ optional\n\nTag a ${primaryLang} dev who needs to see this. 😄\n\n${hashtags}`,
+
+      'Analytical': `${primaryLang} performance insight — backed by data:\n\n${context || `After profiling numerous ${langStr} applications, a pattern emerges consistently.`}\n\nKey findings:\n• 80% of bottlenecks live in 20% of the code\n• I/O operations dominate CPU operations in modern apps\n• Memory allocation patterns matter as much as algorithms\n• Tooling investment pays dividends in team velocity\n\nThis holds true across ${langStr} and beyond.\n\nHave you profiled your ${primaryLang} app recently? What did you find?\n\n${hashtags}`,
+    },
+
+    'Hot Take': {
+      'Controversial': `Unpopular opinion: ${primaryLang} is overrated — and here's why that doesn't matter. 🔥\n\n${context || `The ${langStr} ecosystem gets a lot of hype. Some of it is earned. Some is tribalism.`}\n\nThe truth is:\n→ Your tech stack doesn't define your skill\n→ Good engineers thrive in any language\n→ ${primaryLang} is a tool, not an identity\n→ The best code is the code that ships\n\nI've seen brilliant ${primaryLang} code and terrible ${primaryLang} code.\n\nThe variable isn't the language.\n\nDo you agree? Fight me in the comments. 👇\n\n${hashtags}`,
+
+      'Enthusiastic': `Okay I HAVE to say this about ${primaryLang}: 🔥\n\n${context || `The ${langStr} community has built something truly special. Here's my hot take.`}\n\nControversial? Maybe.\nWrong? Absolutely not.\n\n${primaryLang} is winning because:\n✅ Developer experience is top-tier\n✅ The ecosystem is thriving\n✅ It solves REAL problems\n✅ The community is legendary\n\nIf you're not using ${langStr} in 2024, you're going to regret it.\n\nRepost if you agree! 🔁\n\n${hashtags}`,
+
+      'Witty': `I said what I said: ${primaryLang} developers are just built different. 😤\n\n${context || `Years in the ${langStr} world teaches you things no bootcamp ever could.`}\n\nProof:\n→ We debug in our sleep (literally)\n→ Our rubber duck has seen things\n→ "It works on my machine" is not a bug, it's a feature\n→ Semicolons are optional... until they're not\n\nTag your ${primaryLang} tribe. 🤝\n\n${hashtags}`,
+
+      'Professional': `I need to challenge a common assumption about ${primaryLang}:\n\n${context || `Many developers treat ${langStr} as the solution to every problem. The reality is more nuanced.`}\n\nMy experience across multiple large-scale systems:\n\n• Framework choice has far less impact than team discipline\n• ${primaryLang} excels in specific domains — know them\n• Migration costs are almost always underestimated\n• Build on what your team knows deeply\n\nThe best technology is the one your team can maintain, debug, and evolve.\n\nWhat's your take? I'd value the push-back.\n\n${hashtags}`,
+    },
+
+    'Achievement': {
+      'Enthusiastic': `🎉 I just shipped something I'm incredibly proud of — built with ${langStr}!\n\n${context || `After weeks of late nights and countless cups of coffee, the project is LIVE.`}\n\nWhat I learned:\n→ ${primaryLang} + strong fundamentals = unstoppable combo\n→ Shipping > perfecting\n→ The community support was incredible\n→ Every bug is a hidden lesson\n\nThis wouldn't have been possible without amazing teammates, great docs, and the ${langStr} ecosystem.\n\nIf you're building something — keep going. It's worth it. 🚀\n\n${hashtags}`,
+
+      'Professional': `Milestone reached: a project built with ${langStr} just went live.\n\n${context || `It's been a challenging and rewarding journey. Here are the key takeaways.`}\n\nTechnical highlights:\n• Designed for scale from day one\n• Chose ${primaryLang} for its performance and ecosystem maturity\n• Invested heavily in testing and observability\n• Iterated fast based on real user feedback\n\nGrateful to the team that made this possible.\n\nTo anyone building in ${langStr} — the challenge is worth it. Happy to answer questions.\n\n${hashtags}`,
+
+      'Humble': `Something I worked on just shipped. Built with ${langStr}.\n\n${context || `It's not perfect. No project ever is. But it solves a real problem, and it's live.`}\n\nHonestly?\n→ I struggled with ${primaryLang} at first\n→ The team carried me through the hard parts\n→ I broke production twice (lessons learned)\n→ The docs saved me more times than I can count\n\nGrowth is uncomfortable. Then it isn't.\n\nThank you to everyone who helped. You know who you are. 🙏\n\n${hashtags}`,
+    },
+
+    'Tutorial': {
+      'Enthusiastic': `🎓 ${primaryLang} tutorial thread incoming! Buckle up!\n\n${context || `I'm going to break down one of the most useful patterns in ${langStr} — step by step.`}\n\n📌 Step 1: Understand the WHY\nDon't just copy code. Understand why this pattern exists.\n\n📌 Step 2: Start small\nBuild the simplest version that works. Then extend it.\n\n📌 Step 3: Break it intentionally\nEdge cases reveal how things REALLY work.\n\n📌 Step 4: Share what you built\nTeaching is the fastest way to master ${primaryLang}.\n\nSave & share with anyone learning ${langStr}! 🔖\n\n${hashtags}`,
+
+      'Professional': `A practical guide to getting started with ${primaryLang}:\n\n${context || `Whether you're new to ${langStr} or looking to level up, these principles apply.`}\n\nFoundation:\n1. Read the official docs — they're usually excellent\n2. Build something real, not just tutorials\n3. Study existing open-source ${primaryLang} projects\n4. Join the community — Discord, forums, conferences\n\nCommon pitfalls:\n• Over-engineering early solutions\n• Skipping error handling\n• Ignoring the type system (where applicable)\n• Not writing tests\n\nHappy to go deeper on any of these. What's your biggest challenge with ${primaryLang}?\n\n${hashtags}`,
+    },
+
+    'Question': {
+      'Casual': `Quick question for my ${primaryLang} people 👇\n\n${context || `I've been thinking about ${langStr} a lot lately, and I want to hear from the community.`}\n\nWhat's the one thing you wish you knew when you started with ${primaryLang}?\n\nFor me, it would be:\n→ Stop trying to be clever\n→ Read others' code more\n→ Test early, test often\n→ The community is your superpower\n\nDrop your answer below — let's build a resource thread! 💬\n\n${hashtags}`,
+
+      'Enthusiastic': `DEBATE TIME! ⚡ ${primaryLang} community, I need your takes!\n\n${context || `There's a discussion worth having in the ${langStr} world.`}\n\n${primaryLang} vs the field — where do you stand?\n\n🅰️ ${primaryLang} forever — it's the GOAT\n🅱️ It depends on the use case (boring but correct)\n🅾️ Waiting for something better to come along\n\nComment your pick + reasoning. Let's get spicy. 🌶️\n\nTag a dev friend who has opinions!\n\n${hashtags}`,
+    },
+
+    'Deep Dive': {
+      'Analytical': `Let's talk about ${primaryLang} internals. 🔬\n\n${context || `Understanding what happens under the hood in ${langStr} changes how you write code.`}\n\nKey concepts worth understanding deeply:\n\n1/ Memory model\nHow does ${primaryLang} allocate and release memory? What are the implications?\n\n2/ Concurrency model\nHow does ${primaryLang} handle parallelism? Where are the pitfalls?\n\n3/ Runtime behavior\nWhat happens between your code and execution? What can you control?\n\n4/ Ecosystem conventions\nWhy do ${primaryLang} projects look the way they do? What problems does this solve?\n\nThe developers who understand these deeply are the ones who ship reliable systems.\n\nWhat would you add to this list?\n\n${hashtags}`,
+    },
+
+    'Career Lesson': {
+      'Inspirational': `3 years of ${primaryLang} changed my career. Here's what I learned. 🧵\n\n${context || `I want to share something real about my journey with ${langStr}.`}\n\nYear 1: Imposter syndrome was deafening.\nYear 2: I started contributing to open source. Everything shifted.\nYear 3: I became the person others asked for help.\n\nThe turning point?\n→ Choosing depth over breadth\n→ Learning ${primaryLang} well before jumping to the next thing\n→ Building in public — mistakes and all\n→ Finding my community\n\nIf you're early in your ${primaryLang} journey: trust the process.\n\nThe compound interest on consistent effort is real. 💪\n\n${hashtags}`,
+
+      'Professional': `What ${primaryLang} taught me about engineering (and career growth):\n\n${context || `After years working in the ${langStr} ecosystem, the technical lessons extend far beyond code.`}\n\nSoftware lessons that became life lessons:\n\n• Refactoring = not being precious about your past decisions\n• Good naming = clear thinking\n• Testing = professional accountability\n• Documentation = empathy for future colleagues\n\nThe best ${primaryLang} developers I know are also the clearest communicators.\n\nCoincidence? I don't think so.\n\nWhat did your tech stack teach you about the bigger picture?\n\n${hashtags}`,
+    },
+  };
+
+  // Find template
+  const typeTemplates = templates[type.name] || templates['Tip & Trick'];
+  const toneTemplates = typeTemplates[tone] || Object.values(typeTemplates)[0];
+
+  return toneTemplates;
+}
+
+function showOutput(post) {
+  const card = document.getElementById('outputCard');
+  const outputText = document.getElementById('outputText');
+  const liPreview = document.getElementById('liPreview');
+
+  // Highlight hashtags
+  const highlighted = post.replace(/(#\w+)/g, '<span class="hashtag">$1</span>');
+
+  outputText.innerHTML = highlighted;
+  liPreview.innerHTML = highlighted;
+
+  card.classList.add('visible');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyPost() {
+  const text = document.getElementById('outputText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '[ Copied! ✓ ]';
+    btn.style.color = 'var(--accent)';
+    setTimeout(() => { btn.textContent = '[ Copy ]'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

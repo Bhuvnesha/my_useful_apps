@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Prompt Generator - PHP Application Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .option-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+        .option-card.selected {
+            border: 2px solid #667eea;
+            background: #f0f4ff;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="gradient-bg text-white py-8 px-4">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-4xl font-bold mb-2">🪄 Magic Prompt Generator</h1>
+            <p class="text-lg opacity-90">Build custom PHP applications with your perfect tech stack</p>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Application Type -->
+        <div class="bg-white rounded-lg p-6 mb-6 card-shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">1. Application Type</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'cms')">
+                    <div class="text-3xl mb-2">📝</div>
+                    <h3 class="font-semibold text-gray-800">CMS</h3>
+                    <p class="text-sm text-gray-600">Content Management System</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'blog')">
+                    <div class="text-3xl mb-2">✍️</div>
+                    <h3 class="font-semibold text-gray-800">Blog</h3>
+                    <p class="text-sm text-gray-600">Blogging Platform</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'multiuser-auth')">
+                    <div class="text-3xl mb-2">👥</div>
+                    <h3 class="font-semibold text-gray-800">Multi-User Auth</h3>
+                    <p class="text-sm text-gray-600">Authentication System</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'saas')">
+                    <div class="text-3xl mb-2">🚀</div>
+                    <h3 class="font-semibold text-gray-800">SaaS</h3>
+                    <p class="text-sm text-gray-600">Software as a Service</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'single-user-auth')">
+                    <div class="text-3xl mb-2">👤</div>
+                    <h3 class="font-semibold text-gray-800">Single-User Auth</h3>
+                    <p class="text-sm text-gray-600">Single Authentication</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'ecommerce')">
+                    <div class="text-3xl mb-2">🛒</div>
+                    <h3 class="font-semibold text-gray-800">E-Commerce</h3>
+                    <p class="text-sm text-gray-600">Online Store</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'crm')">
+                    <div class="text-3xl mb-2">📊</div>
+                    <h3 class="font-semibold text-gray-800">CRM</h3>
+                    <p class="text-sm text-gray-600">Customer Relationship</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'api')">
+                    <div class="text-3xl mb-2">🔌</div>
+                    <h3 class="font-semibold text-gray-800">REST API</h3>
+                    <p class="text-sm text-gray-600">API Service</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'lms')">
+                    <div class="text-3xl mb-2">🎓</div>
+                    <h3 class="font-semibold text-gray-800">LMS</h3>
+                    <p class="text-sm text-gray-600">Learning Management</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'erp')">
+                    <div class="text-3xl mb-2">🏢</div>
+                    <h3 class="font-semibold text-gray-800">ERP</h3>
+                    <p class="text-sm text-gray-600">Enterprise Resource Planning</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'hrms')">
+                    <div class="text-3xl mb-2">👔</div>
+                    <h3 class="font-semibold text-gray-800">HRMS</h3>
+                    <p class="text-sm text-gray-600">Human Resource Management</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'pos')">
+                    <div class="text-3xl mb-2">💳</div>
+                    <h3 class="font-semibold text-gray-800">POS</h3>
+                    <p class="text-sm text-gray-600">Point of Sale System</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'inventory')">
+                    <div class="text-3xl mb-2">📦</div>
+                    <h3 class="font-semibold text-gray-800">Inventory</h3>
+                    <p class="text-sm text-gray-600">Inventory Management</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'booking')">
+                    <div class="text-3xl mb-2">📅</div>
+                    <h3 class="font-semibold text-gray-800">Booking System</h3>
+                    <p class="text-sm text-gray-600">Appointment & Reservations</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'forum')">
+                    <div class="text-3xl mb-2">💬</div>
+                    <h3 class="font-semibold text-gray-800">Forum</h3>
+                    <p class="text-sm text-gray-600">Discussion Board</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'helpdesk')">
+                    <div class="text-3xl mb-2">🎫</div>
+                    <h3 class="font-semibold text-gray-800">Help Desk</h3>
+                    <p class="text-sm text-gray-600">Support Ticket System</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'projectmanagement')">
+                    <div class="text-3xl mb-2">📋</div>
+                    <h3 class="font-semibold text-gray-800">Project Manager</h3>
+                    <p class="text-sm text-gray-600">Task & Project Tracking</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'socialmedia')">
+                    <div class="text-3xl mb-2">📱</div>
+                    <h3 class="font-semibold text-gray-800">Social Network</h3>
+                    <p class="text-sm text-gray-600">Social Media Platform</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'realestate')">
+                    <div class="text-3xl mb-2">🏠</div>
+                    <h3 class="font-semibold text-gray-800">Real Estate</h3>
+                    <p class="text-sm text-gray-600">Property Listing</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'jobportal')">
+                    <div class="text-3xl mb-2">💼</div>
+                    <h3 class="font-semibold text-gray-800">Job Portal</h3>
+                    <p class="text-sm text-gray-600">Recruitment Platform</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'hospital')">
+                    <div class="text-3xl mb-2">🏥</div>
+                    <h3 class="font-semibold text-gray-800">Hospital System</h3>
+                    <p class="text-sm text-gray-600">Healthcare Management</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'school')">
+                    <div class="text-3xl mb-2">🏫</div>
+                    <h3 class="font-semibold text-gray-800">School System</h3>
+                    <p class="text-sm text-gray-600">Student Management</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'library')">
+                    <div class="text-3xl mb-2">📚</div>
+                    <h3 class="font-semibold text-gray-800">Library System</h3>
+                    <p class="text-sm text-gray-600">Book Management</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('appType', 'marketplace')">
+                    <div class="text-3xl mb-2">🏪</div>
+                    <h3 class="font-semibold text-gray-800">Marketplace</h3>
+                    <p class="text-sm text-gray-600">Multi-Vendor Platform</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Backend Framework -->
+        <div class="bg-white rounded-lg p-6 mb-6 card-shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">2. Backend Framework</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('backend', 'laravel')">
+                    <div class="text-3xl mb-2">🔴</div>
+                    <h3 class="font-semibold text-gray-800">Laravel</h3>
+                    <p class="text-sm text-gray-600 mb-2">The PHP Framework for Web Artisans</p>
+                    <select id="laravelVersion" class="w-full border rounded p-2 text-sm" onclick="event.stopPropagation()">
+                        <option value="11">Laravel 11 (Latest)</option>
+                        <option value="10">Laravel 10</option>
+                        <option value="9">Laravel 9</option>
+                        <option value="8">Laravel 8</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('backend', 'codeigniter')">
+                    <div class="text-3xl mb-2">🔥</div>
+                    <h3 class="font-semibold text-gray-800">CodeIgniter</h3>
+                    <p class="text-sm text-gray-600 mb-2">Lightweight PHP Framework</p>
+                    <select id="codeigniterVersion" class="w-full border rounded p-2 text-sm" onclick="event.stopPropagation()">
+                        <option value="4">CodeIgniter 4 (Latest)</option>
+                        <option value="3">CodeIgniter 3</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Frontend Stack -->
+        <div class="bg-white rounded-lg p-6 mb-6 card-shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">3. Frontend Stack</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('frontend', 'bootstrap-jquery')">
+                    <div class="text-3xl mb-2">🅱️</div>
+                    <h3 class="font-semibold text-gray-800">Bootstrap + jQuery</h3>
+                    <p class="text-sm text-gray-600 mb-2">Classic Combo</p>
+                    <select id="bootstrapJqueryVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="bs5-jq3">Bootstrap 5 + jQuery 3</option>
+                        <option value="bs4-jq3">Bootstrap 4 + jQuery 3</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('frontend', 'tailwind-jquery')">
+                    <div class="text-3xl mb-2">🎨</div>
+                    <h3 class="font-semibold text-gray-800">Tailwind + jQuery</h3>
+                    <p class="text-sm text-gray-600 mb-2">Utility-First CSS</p>
+                    <select id="tailwindJqueryVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="tw3-jq3">Tailwind 3 + jQuery 3</option>
+                        <option value="tw2-jq3">Tailwind 2 + jQuery 3</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('frontend', 'bootstrap-react')">
+                    <div class="text-3xl mb-2">⚛️</div>
+                    <h3 class="font-semibold text-gray-800">Bootstrap + React</h3>
+                    <p class="text-sm text-gray-600 mb-2">React Components</p>
+                    <select id="bootstrapReactVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="bs5-react18">Bootstrap 5 + React 18</option>
+                        <option value="bs5-react17">Bootstrap 5 + React 17</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('frontend', 'tailwind-react')">
+                    <div class="text-3xl mb-2">⚡</div>
+                    <h3 class="font-semibold text-gray-800">Tailwind + React</h3>
+                    <p class="text-sm text-gray-600 mb-2">Modern Stack</p>
+                    <select id="tailwindReactVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="tw3-react18">Tailwind 3 + React 18</option>
+                        <option value="tw3-react17">Tailwind 3 + React 17</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('frontend', 'bootstrap-vue')">
+                    <div class="text-3xl mb-2">💚</div>
+                    <h3 class="font-semibold text-gray-800">Bootstrap + Vue</h3>
+                    <p class="text-sm text-gray-600 mb-2">Vue Components</p>
+                    <select id="bootstrapVueVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="bs5-vue3">Bootstrap 5 + Vue 3</option>
+                        <option value="bs4-vue2">Bootstrap 4 + Vue 2</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('frontend', 'tailwind-vue')">
+                    <div class="text-3xl mb-2">🌊</div>
+                    <h3 class="font-semibold text-gray-800">Tailwind + Vue</h3>
+                    <p class="text-sm text-gray-600 mb-2">Progressive Framework</p>
+                    <select id="tailwindVueVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="tw3-vue3">Tailwind 3 + Vue 3</option>
+                        <option value="tw2-vue2">Tailwind 2 + Vue 2</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database -->
+        <div class="bg-white rounded-lg p-6 mb-6 card-shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">4. Database</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('database', 'mysql')">
+                    <div class="text-3xl mb-2">🐬</div>
+                    <h3 class="font-semibold text-gray-800">MySQL</h3>
+                    <p class="text-sm text-gray-600 mb-2">Relational Database</p>
+                    <select id="mysqlVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="8">MySQL 8.0</option>
+                        <option value="5.7">MySQL 5.7</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('database', 'mariadb')">
+                    <div class="text-3xl mb-2">🦭</div>
+                    <h3 class="font-semibold text-gray-800">MariaDB</h3>
+                    <p class="text-sm text-gray-600 mb-2">MySQL Fork</p>
+                    <select id="mariadbVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="10.11">MariaDB 10.11</option>
+                        <option value="10.6">MariaDB 10.6</option>
+                    </select>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('database', 'postgresql')">
+                    <div class="text-3xl mb-2">🐘</div>
+                    <h3 class="font-semibold text-gray-800">PostgreSQL</h3>
+                    <p class="text-sm text-gray-600 mb-2">Advanced Database</p>
+                    <select id="postgresqlVersion" class="w-full border rounded p-2 text-sm mt-2" onclick="event.stopPropagation()">
+                        <option value="15">PostgreSQL 15</option>
+                        <option value="14">PostgreSQL 14</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation -->
+        <div class="bg-white rounded-lg p-6 mb-6 card-shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">5. Documentation</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('docs', 'with')">
+                    <div class="text-3xl mb-2">📚</div>
+                    <h3 class="font-semibold text-gray-800">With Documentation</h3>
+                    <p class="text-sm text-gray-600">Include setup guide, API docs, and user manual</p>
+                </div>
+                <div class="option-card border-2 border-gray-200 rounded-lg p-4" onclick="selectOption('docs', 'without')">
+                    <div class="text-3xl mb-2">⚡</div>
+                    <h3 class="font-semibold text-gray-800">Without Documentation</h3>
+                    <p class="text-sm text-gray-600">Code only, no documentation</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Features -->
+        <div class="bg-white rounded-lg p-6 mb-6 card-shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">6. Additional Features (Optional)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-api" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>REST API</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-admin" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Admin Panel</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-payment" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Payment Gateway</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-email" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Email Notifications</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-social" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Social Auth</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-search" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Search Functionality</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-cache" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Caching (Redis)</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-queue" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Queue System</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-2fa" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Two-Factor Auth</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-sms" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>SMS Notifications</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-fileupload" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>File Upload System</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-export" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Export (PDF/Excel)</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-analytics" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Analytics Dashboard</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-notifications" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Real-time Notifications</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-chat" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Live Chat</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-multilang" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Multi-Language</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-multitenancy" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Multi-Tenancy</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-activitylog" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Activity Logs</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-backup" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Automated Backup</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-calendar" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Calendar Integration</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-reporting" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Report Generation</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-gdpr" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>GDPR Compliance</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-webhooks" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Webhooks</span>
+                </label>
+                <label class="flex items-center space-x-2 p-3 border rounded hover:bg-gray-50 cursor-pointer">
+                    <input type="checkbox" id="feature-darkmode" class="w-5 h-5" onchange="updateFeatures()">
+                    <span>Dark Mode</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="text-center mb-6">
+            <button onclick="generatePrompt()" class="gradient-bg text-white px-8 py-4 rounded-lg text-lg font-semibold hover:opacity-90 transition-opacity shadow-lg">
+                ✨ Generate Magic Prompt
+            </button>
+        </div>
+
+        <!-- Generated Prompt Output -->
+        <div id="outputSection" class="bg-white rounded-lg p-6 card-shadow hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">🎯 Generated Prompt</h2>
+                <button onclick="copyPrompt()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition-colors">
+                    📋 Copy to Clipboard
+                </button>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-lg border-2 border-gray-200">
+                <pre id="generatedPrompt" class="whitespace-pre-wrap text-sm font-mono text-gray-800"></pre>
+            </div>
+            
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <h3 class="font-semibold text-blue-800 mb-2">💡 Usage Tips:</h3>
+                <ul class="text-sm text-blue-700 space-y-1">
+                    <li>• Copy this prompt and paste it into Claude or your preferred AI assistant</li>
+                    <li>• The AI will generate a complete application based on your specifications</li>
+                    <li>• You can modify the prompt to add specific requirements</li>
+                    <li>• For best results, ask follow-up questions about specific features</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const selections = {
+            appType: '',
+            backend: '',
+            frontend: '',
+            database: '',
+            docs: '',
+            features: []
+        };
+
+        function selectOption(category, value) {
+            selections[category] = value;
+            
+            // Remove 'selected' class from all cards in this category
+            const cards = document.querySelectorAll(`[onclick*="${category}"]`);
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            // Add 'selected' class to clicked card
+            event.currentTarget.classList.add('selected');
+        }
+
+        function updateFeatures() {
+            const features = [];
+            const checkboxes = document.querySelectorAll('[id^="feature-"]');
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    features.push(cb.id.replace('feature-', ''));
+                }
+            });
+            selections.features = features;
+        }
+
+        function getVersions() {
+            const versions = {};
+            
+            if (selections.backend === 'laravel') {
+                versions.backend = document.getElementById('laravelVersion').value;
+            } else if (selections.backend === 'codeigniter') {
+                versions.backend = document.getElementById('codeigniterVersion').value;
+            }
+            
+            if (selections.frontend === 'bootstrap-jquery') {
+                versions.frontend = document.getElementById('bootstrapJqueryVersion').value;
+            } else if (selections.frontend === 'tailwind-jquery') {
+                versions.frontend = document.getElementById('tailwindJqueryVersion').value;
+            } else if (selections.frontend === 'bootstrap-react') {
+                versions.frontend = document.getElementById('bootstrapReactVersion').value;
+            } else if (selections.frontend === 'tailwind-react') {
+                versions.frontend = document.getElementById('tailwindReactVersion').value;
+            } else if (selections.frontend === 'bootstrap-vue') {
+                versions.frontend = document.getElementById('bootstrapVueVersion').value;
+            } else if (selections.frontend === 'tailwind-vue') {
+                versions.frontend = document.getElementById('tailwindVueVersion').value;
+            }
+            
+            if (selections.database === 'mysql') {
+                versions.database = document.getElementById('mysqlVersion').value;
+            } else if (selections.database === 'mariadb') {
+                versions.database = document.getElementById('mariadbVersion').value;
+            } else if (selections.database === 'postgresql') {
+                versions.database = document.getElementById('postgresqlVersion').value;
+            }
+            
+            return versions;
+        }
+
+        function generatePrompt() {
+            // Validate selections
+            if (!selections.appType || !selections.backend || !selections.frontend || !selections.database || !selections.docs) {
+                alert('Please complete all required selections (Application Type, Backend, Frontend, Database, and Documentation)');
+                return;
+            }
+
+            const versions = getVersions();
+            
+            // Application type descriptions
+            const appTypeDescriptions = {
+                'cms': 'Content Management System with pages, posts, media library, and user roles',
+                'blog': 'Blogging platform with posts, categories, tags, comments, and author profiles',
+                'multiuser-auth': 'Multi-user authentication system with role-based access control (RBAC), permissions, and user management',
+                'saas': 'Software as a Service application with subscription management, multi-tenancy, billing, and usage tracking',
+                'single-user-auth': 'Single-user authentication system with login, registration, password reset, and profile management',
+                'ecommerce': 'E-commerce platform with products, shopping cart, orders, payments, and inventory management',
+                'crm': 'Customer Relationship Management system with contacts, leads, deals, and pipeline tracking',
+                'api': 'RESTful API service with authentication, endpoints, and documentation',
+                'lms': 'Learning Management System with courses, lessons, quizzes, student progress tracking, and certificates',
+                'erp': 'Enterprise Resource Planning system with modules for finance, HR, inventory, production, and reporting',
+                'hrms': 'Human Resource Management System with employee records, payroll, attendance, leave management, and performance reviews',
+                'pos': 'Point of Sale system with sales transactions, inventory tracking, customer management, and receipt printing',
+                'inventory': 'Inventory Management system with stock tracking, warehouse management, suppliers, purchase orders, and stock alerts',
+                'booking': 'Booking and Reservation system with calendar, availability management, appointment scheduling, and notifications',
+                'forum': 'Discussion Forum with threads, categories, user profiles, moderation tools, and reputation system',
+                'helpdesk': 'Help Desk and Support Ticket system with ticket management, priority levels, assignment, and knowledge base',
+                'projectmanagement': 'Project Management system with tasks, milestones, Gantt charts, team collaboration, and time tracking',
+                'socialmedia': 'Social Media Platform with user profiles, posts, likes, comments, followers, messaging, and news feed',
+                'realestate': 'Real Estate Platform with property listings, search filters, agent profiles, inquiries, and virtual tours',
+                'jobportal': 'Job Portal with job listings, candidate profiles, resume upload, application tracking, and employer dashboard',
+                'hospital': 'Hospital Management System with patient records, appointments, billing, pharmacy, lab management, and doctor schedules',
+                'school': 'School Management System with student records, attendance, grades, class schedules, assignments, and parent portal',
+                'library': 'Library Management System with book catalog, borrowing system, member management, fines, and book reservations',
+                'marketplace': 'Multi-Vendor Marketplace with vendor registration, product listings, order management, commission tracking, and reviews'
+            };
+
+            // Backend details
+            const backendDetails = {
+                'laravel': {
+                    '11': 'Laravel 11 (latest) with modern routing, Eloquent ORM, and Blade templating',
+                    '10': 'Laravel 10 with improved features and performance',
+                    '9': 'Laravel 9 LTS with stable long-term support',
+                    '8': 'Laravel 8 with Jetstream and Fortify'
+                },
+                'codeigniter': {
+                    '4': 'CodeIgniter 4 with PSR-4 autoloading and improved architecture',
+                    '3': 'CodeIgniter 3 with MVC pattern and simplicity'
+                }
+            };
+
+            // Frontend details
+            const frontendDetails = {
+                'bootstrap-jquery': {
+                    'bs5-jq3': 'Bootstrap 5 with jQuery 3 for responsive UI and DOM manipulation',
+                    'bs4-jq3': 'Bootstrap 4 with jQuery 3 for classic responsive design'
+                },
+                'tailwind-jquery': {
+                    'tw3-jq3': 'Tailwind CSS 3 with jQuery 3 for utility-first styling',
+                    'tw2-jq3': 'Tailwind CSS 2 with jQuery 3 for customizable design'
+                },
+                'bootstrap-react': {
+                    'bs5-react18': 'Bootstrap 5 with React 18 for modern component-based UI',
+                    'bs5-react17': 'Bootstrap 5 with React 17 for stable component development'
+                },
+                'tailwind-react': {
+                    'tw3-react18': 'Tailwind CSS 3 with React 18 for modern utility-first components',
+                    'tw3-react17': 'Tailwind CSS 3 with React 17 for flexible styling'
+                },
+                'bootstrap-vue': {
+                    'bs5-vue3': 'Bootstrap 5 with Vue 3 Composition API for reactive components',
+                    'bs4-vue2': 'Bootstrap 4 with Vue 2 Options API for progressive framework'
+                },
+                'tailwind-vue': {
+                    'tw3-vue3': 'Tailwind CSS 3 with Vue 3 for modern reactive UI',
+                    'tw2-vue2': 'Tailwind CSS 2 with Vue 2 for flexible component styling'
+                }
+            };
+
+            // Database details
+            const databaseDetails = {
+                'mysql': {
+                    '8': 'MySQL 8.0 with improved performance and JSON support',
+                    '5.7': 'MySQL 5.7 with reliable stability'
+                },
+                'mariadb': {
+                    '10.11': 'MariaDB 10.11 LTS with advanced features',
+                    '10.6': 'MariaDB 10.6 LTS with enterprise capabilities'
+                },
+                'postgresql': {
+                    '15': 'PostgreSQL 15 with advanced SQL features',
+                    '14': 'PostgreSQL 14 with reliability and performance'
+                }
+            };
+
+            // Feature descriptions
+            const featureDescriptions = {
+                'api': 'RESTful API endpoints with authentication tokens',
+                'admin': 'Comprehensive admin dashboard with analytics',
+                'payment': 'Payment gateway integration (Stripe/PayPal)',
+                'email': 'Email notification system with templates',
+                'social': 'Social media authentication (Google, Facebook, GitHub)',
+                'search': 'Advanced search functionality with filters',
+                'cache': 'Redis caching for improved performance',
+                'queue': 'Background job processing with queues',
+                '2fa': 'Two-factor authentication for enhanced security',
+                'sms': 'SMS notification system (Twilio integration)',
+                'fileupload': 'File upload system with validation and storage',
+                'export': 'Export data to PDF and Excel formats',
+                'analytics': 'Analytics dashboard with charts and metrics',
+                'notifications': 'Real-time push notifications using WebSockets',
+                'chat': 'Live chat functionality with message history',
+                'multilang': 'Multi-language support with translation files',
+                'multitenancy': 'Multi-tenancy architecture with isolated databases',
+                'activitylog': 'Activity logging and audit trail system',
+                'backup': 'Automated database and file backup system',
+                'calendar': 'Calendar integration with event scheduling',
+                'reporting': 'Advanced report generation with customizable templates',
+                'gdpr': 'GDPR compliance features (data export, deletion, consent)',
+                'webhooks': 'Webhook support for third-party integrations',
+                'darkmode': 'Dark mode theme with toggle functionality'
+            };
+
+            // Build the prompt
+            let prompt = `Create a professional ${appTypeDescriptions[selections.appType]}.
+
+TECHNICAL STACK:
+• Backend: ${backendDetails[selections.backend][versions.backend]}
+• Frontend: ${frontendDetails[selections.frontend][versions.frontend]}
+• Database: ${databaseDetails[selections.database][versions.database]}
+
+CORE REQUIREMENTS:
+1. Implement complete ${selections.appType.replace('-', ' ')} functionality with all standard features
+2. Use modern PHP best practices and design patterns (MVC, Repository, Service Layer)
+3. Implement secure authentication and authorization with password hashing
+4. Create responsive, mobile-friendly UI with modern design principles
+5. Include proper validation on both frontend and backend
+6. Implement CSRF protection and input sanitization
+7. Use database migrations and seeders for schema management
+8. Follow PSR standards for PHP code`;
+
+            if (selections.features.length > 0) {
+                prompt += `
+
+ADDITIONAL FEATURES:
+`;
+                selections.features.forEach(feature => {
+                    prompt += `• ${featureDescriptions[feature]}\n`;
+                });
+            }
+
+            prompt += `
+
+DATABASE SCHEMA:
+• Design normalized database schema with proper relationships
+• Include indexes for performance optimization
+• Use foreign keys for referential integrity
+• Implement soft deletes where appropriate
+
+SECURITY:
+• SQL injection prevention using prepared statements
+• XSS protection with output escaping
+• CSRF token implementation
+• Rate limiting for API endpoints
+• Secure session management
+• Password reset functionality with token expiry
+
+CODE STRUCTURE:
+• Organized folder structure following framework conventions
+• Separate concerns (Controllers, Models, Views, Services)
+• Reusable components and helper functions
+• Environment-based configuration
+• Proper error handling and logging`;
+
+            if (selections.docs === 'with') {
+                prompt += `
+
+DOCUMENTATION (Required):
+1. README.md with:
+   - Project overview and features
+   - Installation instructions
+   - Environment setup guide
+   - Database migration steps
+   - Configuration details
+
+2. API Documentation (if applicable):
+   - Endpoint list with methods
+   - Request/response examples
+   - Authentication guide
+   - Error codes
+
+3. User Manual:
+   - Feature descriptions
+   - User workflows
+   - Screenshots or guides
+   - Troubleshooting section
+
+4. Developer Documentation:
+   - Code structure explanation
+   - Architecture overview
+   - Adding new features guide
+   - Deployment instructions`;
+            } else {
+                prompt += `
+
+DOCUMENTATION: Not required - code only with inline comments where necessary`;
+            }
+
+            prompt += `
+
+DELIVERABLES:
+• Complete source code with proper folder structure
+• Database migration files
+• Configuration files (.env.example)
+• Asset files (CSS, JS, images)`;
+
+            if (selections.docs === 'with') {
+                prompt += `
+• Complete documentation as specified above`;
+            }
+
+            prompt += `
+
+Please provide the complete implementation with clean, well-commented code following industry best practices. Ensure the application is production-ready with proper error handling, validation, and security measures.`;
+
+            // Display the prompt
+            document.getElementById('generatedPrompt').textContent = prompt;
+            document.getElementById('outputSection').classList.remove('hidden');
+            
+            // Scroll to output
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function copyPrompt() {
+            const promptText = document.getElementById('generatedPrompt').textContent;
+            navigator.clipboard.writeText(promptText).then(() => {
+                const button = event.currentTarget;
+                const originalText = button.textContent;
+                button.textContent = '✅ Copied!';
+                button.classList.add('bg-green-600');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('bg-green-600');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

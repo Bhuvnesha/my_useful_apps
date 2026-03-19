@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LinkedIn Post Prompt Generator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131e;
+      --card: #1a1a2e;
+      --border: #2a2a45;
+      --accent: #4f8ef7;
+      --accent2: #a78bfa;
+      --accent3: #34d399;
+      --text: #e8e8f0;
+      --muted: #7070a0;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,142,247,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(167,139,250,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 60% 40%, rgba(52,211,153,0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper { position: relative; z-index: 1; }
+
+    /* Header */
+    .site-header {
+      padding: 2.5rem 0 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-header .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(79,142,247,0.12);
+      border: 1px solid rgba(79,142,247,0.3);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      padding: .3rem .8rem;
+      border-radius: 999px;
+      letter-spacing: .08em;
+      margin-bottom: 1rem;
+    }
+
+    .site-header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2) 70%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .site-header p {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: .5rem;
+    }
+
+    /* Main layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    }
+
+    .panel-title {
+      font-size: .7rem;
+      font-family: 'Space Mono', monospace;
+      color: var(--muted);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .panel-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Form styles */
+    .form-label {
+      color: var(--muted);
+      font-size: .75rem;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: .06em;
+      margin-bottom: .5rem;
+      display: block;
+    }
+
+    .form-select, .form-control {
+      background: var(--card) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+      border-radius: 10px !important;
+      font-family: 'Sora', sans-serif;
+      font-size: .875rem;
+      padding: .65rem 1rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-select:focus, .form-control:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.15) !important;
+      outline: none;
+    }
+
+    .form-select option { background: #1a1a2e; }
+
+    /* Tag chips */
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: .5rem;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      padding: .35rem .85rem;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all .18s;
+      user-select: none;
+    }
+
+    .tag-chip.lang { background: rgba(79,142,247,0.1); border-color: rgba(79,142,247,0.25); color: var(--accent); }
+    .tag-chip.lang:hover, .tag-chip.lang.active { background: rgba(79,142,247,0.25); border-color: var(--accent); }
+
+    .tag-chip.fw { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.25); color: var(--accent2); }
+    .tag-chip.fw:hover, .tag-chip.fw.active { background: rgba(167,139,250,0.25); border-color: var(--accent2); }
+
+    .tag-chip.topic { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.25); color: var(--accent3); }
+    .tag-chip.topic:hover, .tag-chip.topic.active { background: rgba(52,211,153,0.25); border-color: var(--accent3); }
+
+    .tag-chip.css { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.22); color: #fbbf24; }
+    .tag-chip.css:hover, .tag-chip.css.active { background: rgba(251,191,36,0.2); border-color: #fbbf24; }
+
+    /* Tone selector */
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .5rem;
+      margin-top: .5rem;
+    }
+
+    .tone-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: .6rem;
+      font-size: .75rem;
+      font-family: 'Sora', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all .18s;
+    }
+
+    .tone-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+    .tone-btn.active {
+      background: rgba(167,139,250,0.15);
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    /* Generate button */
+    .btn-generate {
+      width: 100%;
+      padding: .9rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      letter-spacing: .03em;
+      transition: opacity .2s, transform .15s;
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+    }
+
+    .btn-generate:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-generate:active { transform: translateY(0); }
+    .btn-generate:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* Output panel */
+    .output-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 500px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .output-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+    }
+
+    .output-header {
+      padding: 1.2rem 1.8rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .output-header .label {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      color: var(--muted);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: .5rem;
+    }
+
+    .btn-action {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: .35rem .75rem;
+      font-size: .72rem;
+      font-family: 'Space Mono', monospace;
+      cursor: pointer;
+      transition: all .18s;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+    }
+
+    .btn-action:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-action.copied { border-color: var(--accent3); color: var(--accent3); }
+
+    /* LinkedIn mock card */
+    .linkedin-card {
+      flex: 1;
+      padding: 1.8rem;
+      overflow-y: auto;
+    }
+
+    .li-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .li-card-header {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: 1rem 1.2rem .5rem;
+    }
+
+    .li-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0077b5, #00a0dc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .li-meta { flex: 1; }
+    .li-name { font-size: .875rem; font-weight: 700; color: #1a1a1a; line-height: 1.2; }
+    .li-role { font-size: .72rem; color: #666; }
+    .li-time { font-size: .68rem; color: #999; }
+
+    .li-logo { width: 24px; }
+
+    .li-body {
+      padding: .5rem 1.2rem 1rem;
+      font-size: .875rem;
+      color: #1a1a1a;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .li-footer {
+      border-top: 1px solid #e0e0e0;
+      padding: .5rem 1.2rem;
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .li-action {
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      color: #666;
+      font-size: .75rem;
+      font-weight: 600;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* Placeholder state */
+    .placeholder-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 3rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .placeholder-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .placeholder-state h3 { font-size: 1rem; color: var(--text); font-weight: 600; }
+    .placeholder-state p { font-size: .82rem; }
+
+    /* Custom topic input */
+    .custom-topic-wrapper {
+      margin-top: .75rem;
+      display: none;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Fade in animation */
+    .fade-in {
+      animation: fadeIn .4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Post Actions Bar ─────────────────────────────── */
+    .post-actions-bar {
+      padding: 1rem 1.8rem 1.4rem;
+      border-top: 1px solid var(--border);
+      display: none;
+      gap: .75rem;
+      flex-direction: column;
+    }
+
+    .post-actions-bar.visible { display: flex; }
+
+    .post-actions-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .62rem;
+      color: var(--muted);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .post-actions-row {
+      display: flex;
+      gap: .65rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-li-share {
+      flex: 1;
+      min-width: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: .72rem 1.2rem;
+      border-radius: 10px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: .82rem;
+      cursor: pointer;
+      border: none;
+      transition: all .18s;
+      text-decoration: none;
+    }
+
+    .btn-li-share.primary {
+      background: #0077b5;
+      color: #fff;
+    }
+    .btn-li-share.primary:hover { background: #005f8f; color: #fff; transform: translateY(-1px); }
+
+    .btn-li-share.secondary {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .btn-li-share.secondary:hover { border-color: var(--accent2); color: var(--accent2); transform: translateY(-1px); }
+
+    /* ── Manual Instructions Modal ───────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: fadeIn .25s ease;
+    }
+
+    .modal-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, #0077b5, var(--accent), var(--accent2));
+    }
+
+    .modal-header {
+      padding: 1.5rem 1.8rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .modal-close {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: .85rem;
+      flex-shrink: 0;
+      transition: all .15s;
+    }
+
+    .modal-close:hover { color: var(--danger); border-color: var(--danger); }
+
+    .modal-body { padding: 0 1.8rem 1.8rem; }
+
+    /* Steps */
+    .steps-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .step-item {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+
+    .step-content { flex: 1; }
+
+    .step-content h4 {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: .25rem;
+    }
+
+    .step-content p {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .step-content .step-tag {
+      display: inline-block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .15rem .5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: .68rem;
+      color: var(--accent3);
+      margin-top: .35rem;
+    }
+
+    .step-divider {
+      width: 2px;
+      height: 16px;
+      background: var(--border);
+      margin-left: 15px;
+    }
+
+    /* Copied text box in modal */
+    .modal-text-preview {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-size: .78rem;
+      color: var(--text);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-bottom: 1.2rem;
+      word-break: break-word;
+    }
+
+    .modal-copy-row {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-copy-row .btn-li-share {
+      padding: .6rem 1rem;
+      font-size: .78rem;
+    }
+
+    .li-open-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      width: 100%;
+      padding: .8rem;
+      background: #0077b5;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: .85rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .18s, transform .15s;
+      margin-top: 1.2rem;
+    }
+
+    .li-open-btn:hover { background: #005f8f; color: #fff; transform: translateY(-1px); }
+
+    .note-box {
+      background: rgba(79,142,247,0.08);
+      border: 1px solid rgba(79,142,247,0.2);
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      font-size: .75rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 1.2rem;
+    }
+
+    .note-box strong { color: var(--accent); }
+
+    /* Divider */
+    .form-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.2rem 0;
+    }
+
+    /* Post type toggle */
+    .post-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: .5rem;
+      margin-top: .5rem;
+    }
+
+    .post-type-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: .6rem .5rem;
+      font-size: .73rem;
+      font-family: 'Sora', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all .18s;
+    }
+
+    .post-type-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+    .post-type-btn.active {
+      background: rgba(52,211,153,0.12);
+      border-color: var(--accent3);
+      color: var(--accent3);
+    }
+
+    .section-gap { margin-top: 1.2rem; }
+
+    /* ── Edit Modal ───────────────────────────────────── */
+    .edit-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .edit-modal-overlay.open { display: flex; }
+
+    .edit-modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 95vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      animation: fadeIn .25s ease;
+    }
+
+    .edit-modal-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    }
+
+    .edit-modal-header {
+      padding: 1.2rem 1.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .edit-modal-header h2 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .edit-modal-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    @media (max-width: 700px) {
+      .edit-modal-body { grid-template-columns: 1fr; }
+    }
+
+    /* Left: editor pane */
+    .edit-pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .edit-pane-header {
+      padding: .8rem 1.2rem .5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: .6rem;
+      color: var(--muted);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .edit-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+      padding: .6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      flex-shrink: 0;
+    }
+
+    .toolbar-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: .25rem .5rem;
+      font-size: .7rem;
+      font-family: 'Space Mono', monospace;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .toolbar-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.08); }
+    .toolbar-btn.emoji { font-family: inherit; font-size: .75rem; }
+
+    .toolbar-sep {
+      width: 1px;
+      background: var(--border);
+      margin: 2px 2px;
+      align-self: stretch;
+    }
+
+    #editTextarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: .85rem;
+      line-height: 1.65;
+      padding: 1rem 1.2rem;
+      resize: none;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    /* Cursor position indicator */
+    .cursor-info {
+      padding: .4rem 1.2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: .6rem;
+      color: var(--muted);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .char-count { color: var(--muted); }
+    .char-count.warn { color: #fbbf24; }
+    .char-count.over { color: var(--danger); }
+
+    /* Right: Insert pane */
+    .insert-pane {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 1rem;
+      gap: .8rem;
+    }
+
+    .insert-section-title {
+      font-family: 'Space Mono', monospace;
+      font-size: .6rem;
+      color: var(--muted);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: .2rem;
+    }
+
+    .insert-group {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+
+    .insert-row {
+      display: flex;
+      gap: .4rem;
+      align-items: stretch;
+    }
+
+    .insert-input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: .78rem;
+      padding: .45rem .75rem;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .insert-input:focus { border-color: var(--accent); }
+
+    .insert-pos-select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      padding: .45rem .6rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .insert-pos-select:focus { border-color: var(--accent2); }
+    .insert-pos-select option { background: var(--card); }
+
+    .btn-insert {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: .72rem;
+      padding: .45rem .85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn-insert:hover { opacity: .85; transform: translateY(-1px); }
+
+    .snippet-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+    }
+
+    .snippet-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .72rem;
+      font-family: 'Space Mono', monospace;
+      padding: .3rem .6rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .snippet-chip:hover { border-color: var(--accent3); color: var(--accent3); }
+
+    /* Preview pane inside edit modal */
+    .edit-modal-footer {
+      padding: .8rem 1.2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: .6rem;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .btn-edit-cancel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-family: 'Sora', sans-serif;
+      font-size: .82rem;
+      font-weight: 600;
+      padding: .6rem 1.2rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-edit-cancel:hover { border-color: var(--danger); color: var(--danger); }
+
+    .btn-edit-apply {
+      background: linear-gradient(135deg, var(--accent3), #059669);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-size: .82rem;
+      font-weight: 700;
+      padding: .6rem 1.4rem;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn-edit-apply:hover { opacity: .88; transform: translateY(-1px); }
+
+    .line-badge {
+      background: rgba(79,142,247,0.15);
+      border: 1px solid rgba(79,142,247,0.3);
+      color: var(--accent);
+      border-radius: 4px;
+      font-family: 'Space Mono', monospace;
+      font-size: .58rem;
+      padding: .1rem .35rem;
+    }
+
+    .divider-label {
+      font-size: .65rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      letter-spacing: .08em;
+      margin: .3rem 0 .1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="badge-pill">⚡ AI-Powered</div>
+    <h1>LinkedIn Post Generator</h1>
+    <p>Craft developer-focused posts in seconds — pick your stack, topic &amp; tone.</p>
+  </header>
+
+  <!-- Main content -->
+  <div class="main-grid">
+
+    <!-- LEFT: Controls -->
+    <div class="panel">
+      <div class="panel-title">Configure Post</div>
+
+      <!-- Language -->
+      <label class="form-label">01 — Programming Language</label>
+      <div class="tag-group" id="langGroup">
+        <span class="tag-chip lang active" data-val="PHP">PHP</span>
+        <span class="tag-chip lang" data-val="JavaScript">JavaScript</span>
+        <span class="tag-chip lang" data-val="Python">Python</span>
+        <span class="tag-chip lang" data-val="Java">Java</span>
+        <span class="tag-chip lang" data-val="Go">Go</span>
+        <span class="tag-chip lang" data-val="Ruby">Ruby</span>
+        <span class="tag-chip lang" data-val="TypeScript">TypeScript</span>
+        <span class="tag-chip lang" data-val="Rust">Rust</span>
+      </div>
+
+      <hr class="form-divider"/>
+
+      <!-- CSS Framework -->
+      <label class="form-label">02 — CSS Framework <span style="color:var(--muted);font-size:.65rem;font-family:'Space Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;margin-left:.3rem;">(optional)</span></label>
+      <div class="tag-group" id="cssFrameworkGroup">
+        <span class="tag-chip css active" data-val="None">None</span>
+        <span class="tag-chip css" data-val="Bootstrap">Bootstrap</span>
+        <span class="tag-chip css" data-val="Tailwind CSS">Tailwind CSS</span>
+        <span class="tag-chip css" data-val="Material UI">Material UI</span>
+        <span class="tag-chip css" data-val="Bulma">Bulma</span>
+        <span class="tag-chip css" data-val="Chakra UI">Chakra UI</span>
+        <span class="tag-chip css" data-val="Shadcn UI">Shadcn UI</span>
+        <span class="tag-chip css" data-val="DaisyUI">DaisyUI</span>
+        <span class="tag-chip css" data-val="Foundation">Foundation</span>
+        <span class="tag-chip css" data-val="Ant Design">Ant Design</span>
+      </div>
+
+      <!-- CSS Topics (shown only when a CSS framework is selected) -->
+      <div id="cssTopicWrapper" style="display:none; margin-top:.75rem;">
+        <label class="form-label" style="margin-top:.6rem;">CSS Topic</label>
+        <div class="tag-group" id="cssTopicGroup"></div>
+      </div>
+
+      <hr class="form-divider"/>
+
+      <!-- Framework -->
+      <label class="form-label">03 — Backend Framework</label>
+      <div class="tag-group" id="frameworkGroup">
+        <!-- dynamically populated -->
+      </div>
+
+      <hr class="form-divider"/>
+
+      <!-- Topic -->
+      <label class="form-label">04 — Topic</label>
+      <div class="tag-group" id="topicGroup">
+        <!-- dynamically populated -->
+      </div>
+      <div class="custom-topic-wrapper" id="customTopicWrapper">
+        <input type="text" class="form-control mt-2" id="customTopic" placeholder="Type your custom topic..."/>
+      </div>
+
+      <hr class="form-divider"/>
+
+      <!-- Post Type -->
+      <label class="form-label">05 — Post Type</label>
+      <div class="post-type-grid" id="postTypeGroup">
+        <button class="post-type-btn active" data-val="tutorial">📘 Tutorial</button>
+        <button class="post-type-btn" data-val="tip">💡 Quick Tip</button>
+        <button class="post-type-btn" data-val="story">🔥 Dev Story</button>
+        <button class="post-type-btn" data-val="opinion">🧠 Opinion</button>
+      </div>
+
+      <div class="section-gap"></div>
+
+      <!-- Tone -->
+      <label class="form-label">06 — Tone</label>
+      <div class="tone-grid" id="toneGroup">
+        <button class="tone-btn active" data-val="professional">Professional</button>
+        <button class="tone-btn" data-val="casual">Casual</button>
+        <button class="tone-btn" data-val="inspirational">Inspiring</button>
+        <button class="tone-btn" data-val="technical">Technical</button>
+        <button class="tone-btn" data-val="storytelling">Story</button>
+        <button class="tone-btn" data-val="humorous">Humorous</button>
+      </div>
+
+      <button class="btn-generate" id="generateBtn">
+        <span id="btnText">✨ Generate Post</span>
+      </button>
+    </div>
+
+    <!-- RIGHT: Output -->
+    <div class="output-panel" id="outputPanel">
+      <div class="output-header">
+        <span class="label">Preview</span>
+        <div class="output-actions">
+          <button class="btn-action" id="copyBtn" style="display:none">📋 Copy</button>
+          <button class="btn-action" id="editBtn" style="display:none">✏️ Edit</button>
+          <button class="btn-action" id="regenerateBtn" style="display:none">🔄 Regenerate</button>
+        </div>
+      </div>
+
+      <!-- Placeholder -->
+      <div class="placeholder-state" id="placeholderState">
+        <div class="placeholder-icon">✍️</div>
+        <h3>Your post will appear here</h3>
+        <p>Select your language, framework &amp; topic on the left, then hit Generate.</p>
+      </div>
+
+      <!-- LinkedIn card output -->
+      <div class="linkedin-card" id="linkedinCard" style="display:none">
+        <div class="li-card">
+          <div class="li-card-header">
+            <div class="li-avatar" id="liAvatar">DV</div>
+            <div class="li-meta">
+              <div class="li-name">Developer</div>
+              <div class="li-role" id="liRole">Software Engineer</div>
+              <div class="li-time">Just now · 🌐</div>
+            </div>
+            <svg class="li-logo" viewBox="0 0 24 24" fill="#0077b5"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </div>
+          <div class="li-body" id="liBody"></div>
+          <div class="li-footer">
+            <span class="li-action">👍 Like</span>
+            <span class="li-action">💬 Comment</span>
+            <span class="li-action">🔁 Repost</span>
+            <span class="li-action">📤 Send</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post Actions Bar -->
+      <div class="post-actions-bar" id="postActionsBar">
+        <div class="post-actions-label">📤 Publish Your Post</div>
+        <div class="post-actions-row">
+          <button class="btn-li-share primary" id="directShareBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            Post to LinkedIn
+          </button>
+          <button class="btn-li-share secondary" id="manualInstructBtn">
+            📋 Manual Instructions
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- Edit Modal                                        -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="edit-modal-overlay" id="editModal">
+  <div class="edit-modal-box">
+
+    <!-- Header -->
+    <div class="edit-modal-header">
+      <h2>✏️ Edit Your Post</h2>
+      <div style="display:flex;gap:.5rem;align-items:center;">
+        <span class="line-badge" id="editCursorBadge">Line 1, Col 1</span>
+        <button class="modal-close" id="editModalClose">✕</button>
+      </div>
+    </div>
+
+    <!-- Body: two-column -->
+    <div class="edit-modal-body">
+
+      <!-- LEFT: Textarea + toolbar -->
+      <div class="edit-pane">
+        <div class="edit-pane-header">
+          <span>Post Editor</span>
+          <span style="font-size:.58rem;opacity:.6;">Click in text to set cursor position</span>
+        </div>
+
+        <!-- Formatting toolbar -->
+        <div class="edit-toolbar">
+          <span class="divider-label" style="align-self:center;margin:0 .2rem 0 0;">Format:</span>
+          <button class="toolbar-btn" data-insert="🚀 ">🚀</button>
+          <button class="toolbar-btn" data-insert="💡 ">💡</button>
+          <button class="toolbar-btn" data-insert="✅ ">✅</button>
+          <button class="toolbar-btn" data-insert="❌ ">❌</button>
+          <button class="toolbar-btn" data-insert="📌 ">📌</button>
+          <button class="toolbar-btn" data-insert="🔥 ">🔥</button>
+          <button class="toolbar-btn" data-insert="⚙️ ">⚙️</button>
+          <button class="toolbar-btn" data-insert="🎯 ">🎯</button>
+          <button class="toolbar-btn" data-insert="💬 ">💬</button>
+          <button class="toolbar-btn" data-insert="🙌 ">🙌</button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" data-insert="\n\n">¶ Para</button>
+          <button class="toolbar-btn" data-insert="\n• ">• Bullet</button>
+          <button class="toolbar-btn" data-insert="\n\n---\n\n">— Break</button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" data-insert="\`\`\`\n\n\`\`\`">{ } Code</button>
+          <button class="toolbar-btn" id="tbUndo">↩ Undo</button>
+          <button class="toolbar-btn" id="tbRedo">↪ Redo</button>
+        </div>
+
+        <!-- The editable textarea -->
+        <textarea id="editTextarea" spellcheck="true" placeholder="Your post content will appear here..."></textarea>
+
+        <!-- Cursor & char info -->
+        <div class="cursor-info">
+          <span id="cursorPos">Cursor: Line 1, Col 1</span>
+          <span class="char-count" id="charCount">0 / 3000 chars</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Smart Insert panel -->
+      <div class="insert-pane">
+
+        <!-- Quick Snippets -->
+        <div>
+          <div class="insert-section-title">⚡ Quick Snippets</div>
+          <div class="snippet-chips" id="snippetChips">
+            <span class="snippet-chip" data-snippet="Have you tried this? Drop your thoughts below 👇">💬 CTA</span>
+            <span class="snippet-chip" data-snippet="Save this post for later 🔖">🔖 Save</span>
+            <span class="snippet-chip" data-snippet="Follow me for more tips like this! 🚀">👤 Follow</span>
+            <span class="snippet-chip" data-snippet="Repost if this helped you! 🔁">🔁 Repost</span>
+            <span class="snippet-chip" data-snippet="Tag a developer who needs to see this! 👇">🏷️ Tag</span>
+            <span class="snippet-chip" data-snippet="What's your experience with this? Let me know 👇">❓ Ask</span>
+            <span class="snippet-chip" data-snippet="P.S. — I'm open to connecting with fellow developers! 🤝">🤝 Connect</span>
+            <span class="snippet-chip" data-snippet="\n\n💡 Pro Tip: ">💡 Pro Tip</span>
+            <span class="snippet-chip" data-snippet="\n\n⚠️ Common Mistake: ">⚠️ Mistake</span>
+            <span class="snippet-chip" data-snippet="\n\n🔑 Key Takeaway: ">🔑 Takeaway</span>
+            <span class="snippet-chip" data-snippet="\n\n📚 Resources:\n• ">📚 Resources</span>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:.2rem 0;"/>
+
+        <!-- Custom text insert -->
+        <div class="insert-group">
+          <div class="insert-section-title">✍️ Insert Custom Text</div>
+          <textarea class="insert-input" id="customInsertText" rows="3" placeholder="Type text to insert at cursor or a specific position..." style="resize:vertical;border-radius:8px;padding:.5rem .75rem;"></textarea>
+          <div class="insert-row">
+            <select class="insert-pos-select" id="insertPosition">
+              <option value="cursor">📍 At cursor</option>
+              <option value="start">⬆️ At start</option>
+              <option value="end">⬇️ At end</option>
+              <option value="after-line1">After line 1</option>
+              <option value="after-line2">After line 2</option>
+              <option value="after-line3">After line 3</option>
+              <option value="before-hashtags">Before hashtags</option>
+              <option value="after-hashtags">After hashtags</option>
+              <option value="before-last-para">Before last paragraph</option>
+            </select>
+            <button class="btn-insert" id="doInsertBtn">+ Insert</button>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:.2rem 0;"/>
+
+        <!-- Replace text -->
+        <div class="insert-group">
+          <div class="insert-section-title">🔁 Find & Replace</div>
+          <input type="text" class="insert-input" id="findText" placeholder="Find text..."/>
+          <input type="text" class="insert-input" id="replaceText" placeholder="Replace with..."/>
+          <div class="insert-row">
+            <label style="display:flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--muted);cursor:pointer;">
+              <input type="checkbox" id="replaceAll" style="accent-color:var(--accent);"/> Replace all
+            </label>
+            <button class="btn-insert" id="doReplaceBtn" style="margin-left:auto;">Replace</button>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:.2rem 0;"/>
+
+        <!-- Line-specific insert -->
+        <div class="insert-group">
+          <div class="insert-section-title">🎯 Insert at Specific Line</div>
+          <div class="insert-row">
+            <input type="number" class="insert-input" id="lineNumber" placeholder="Line #" min="1" style="max-width:80px;"/>
+            <select class="insert-pos-select" id="lineInsertMode">
+              <option value="before">Before line</option>
+              <option value="after">After line</option>
+              <option value="replace">Replace line</option>
+            </select>
+          </div>
+          <textarea class="insert-input" id="lineInsertText" rows="2" placeholder="Text to insert..." style="resize:vertical;border-radius:8px;padding:.5rem .75rem;"></textarea>
+          <button class="btn-insert" id="doLineInsertBtn" style="align-self:flex-end;">Insert at Line</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:.2rem 0;"/>
+
+        <!-- Hashtag manager -->
+        <div class="insert-group">
+          <div class="insert-section-title"># Hashtag Manager</div>
+          <div class="insert-row">
+            <input type="text" class="insert-input" id="hashtagInput" placeholder="e.g. Laravel or #PHP"/>
+            <button class="btn-insert" id="addHashtagBtn">+ Add</button>
+          </div>
+          <div id="currentHashtags" class="snippet-chips" style="margin-top:.3rem;min-height:28px;"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="edit-modal-footer">
+      <button class="btn-edit-cancel" id="editCancelBtn">Discard Changes</button>
+      <button class="btn-edit-apply" id="editApplyBtn">✅ Apply Changes</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Manual Instructions Modal -->
+<div class="modal-overlay" id="manualModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📋 How to Post Manually on LinkedIn</h2>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Text preview + copy -->
+      <p style="font-size:.75rem;color:var(--muted);margin-bottom:.6rem;">Your generated post (ready to paste):</p>
+      <div class="modal-text-preview" id="modalTextPreview"></div>
+      <div class="modal-copy-row">
+        <button class="btn-li-share secondary" id="modalCopyBtn" style="flex:1">
+          📋 Copy Post Text
+        </button>
+        <button class="btn-li-share secondary" id="modalCopyHashBtn" style="flex:1">
+          # Copy Hashtags Only
+        </button>
+      </div>
+
+      <!-- Step-by-step -->
+      <div class="steps-list">
+
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Copy your post text</h4>
+            <p>Click <strong>"Copy Post Text"</strong> above to copy the entire generated post to your clipboard.</p>
+          </div>
+        </div>
+        <div class="step-divider"></div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Open LinkedIn</h4>
+            <p>Go to <strong>linkedin.com</strong> and make sure you're signed into your account.</p>
+            <span class="step-tag">linkedin.com</span>
+          </div>
+        </div>
+        <div class="step-divider"></div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Click "Start a post"</h4>
+            <p>On your LinkedIn feed, click the <strong>"Start a post"</strong> box at the top of the page (it says "What do you want to talk about?").</p>
+          </div>
+        </div>
+        <div class="step-divider"></div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Paste your content</h4>
+            <p>Click inside the text area and paste with <strong>Ctrl+V</strong> (Windows) or <strong>⌘+V</strong> (Mac). Review and edit as needed.</p>
+            <span class="step-tag">Ctrl+V / ⌘+V</span>
+          </div>
+        </div>
+        <div class="step-divider"></div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>Set your visibility</h4>
+            <p>Click the <strong>audience selector</strong> (usually shows "Anyone" or a globe icon). Choose who can see your post — <em>Anyone</em> for maximum reach.</p>
+          </div>
+        </div>
+        <div class="step-divider"></div>
+
+        <div class="step-item">
+          <div class="step-num">6</div>
+          <div class="step-content">
+            <h4>Hit Publish! 🚀</h4>
+            <p>Click the blue <strong>"Post"</strong> button at the bottom right of the dialog. Your post is now live on your profile!</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Direct open button -->
+      <a href="https://www.linkedin.com/feed/" target="_blank" class="li-open-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        Open LinkedIn Feed →
+      </a>
+
+      <div class="note-box">
+        <strong>💡 Pro tip:</strong> LinkedIn's algorithm rewards posts published between <strong>8–10 AM</strong> and <strong>5–6 PM</strong> on weekdays. Tuesdays and Thursdays typically see the highest engagement for developer content.
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+$(function () {
+
+  // ─── Data ─────────────────────────────────────────────────────────────────
+  const data = {
+    PHP: {
+      frameworks: ['Laravel', 'CodeIgniter', 'Symfony', 'Slim', 'Yii', 'CakePHP'],
+      topics: {
+        Laravel: ['Eloquent ORM', 'Query Builder', 'Middleware', 'API Resources', 'Events & Listeners', 'Queues & Jobs', 'Blade Templates', 'Service Providers', 'Custom Artisan Commands', 'Custom topic...'],
+        CodeIgniter: ['MVC Architecture', 'Database Query Builder', 'Hooks', 'Form Validation', 'RESTful APIs', 'Sessions & Cookies', 'Custom topic...'],
+        Symfony: ['Dependency Injection', 'Doctrine ORM', 'Twig', 'Security Component', 'Events & Listeners', 'Custom topic...'],
+        Slim: ['Routing', 'Middleware', 'PSR-7', 'Dependency Injection', 'Custom topic...'],
+        Yii: ['Active Record', 'Gii Generator', 'RBAC', 'Caching', 'Custom topic...'],
+        CakePHP: ['ORM', 'Bake', 'Authentication', 'Routing', 'Custom topic...'],
+      }
+    },
+    JavaScript: {
+      frameworks: ['React', 'Vue.js', 'Node.js', 'Express', 'Next.js', 'Svelte'],
+      topics: {
+        React: ['Hooks', 'Context API', 'React Query', 'Server Components', 'Performance Optimization', 'Custom topic...'],
+        'Vue.js': ['Composition API', 'Pinia', 'Vuex', 'Vue Router', 'Reactivity', 'Custom topic...'],
+        'Node.js': ['Event Loop', 'Streams', 'Clustering', 'fs Module', 'Worker Threads', 'Custom topic...'],
+        Express: ['Middleware', 'REST APIs', 'Error Handling', 'Authentication', 'Custom topic...'],
+        'Next.js': ['App Router', 'Server Actions', 'ISR', 'Middleware', 'Custom topic...'],
+        Svelte: ['Stores', 'SvelteKit', 'Animations', 'Lifecycle', 'Custom topic...'],
+      }
+    },
+    Python: {
+      frameworks: ['Django', 'FastAPI', 'Flask', 'Celery', 'SQLAlchemy'],
+      topics: {
+        Django: ['ORM Querysets', 'Signals', 'Middleware', 'DRF', 'Class-Based Views', 'Custom topic...'],
+        FastAPI: ['Pydantic Models', 'Dependency Injection', 'Background Tasks', 'OAuth2', 'Custom topic...'],
+        Flask: ['Blueprints', 'SQLAlchemy', 'Jinja2', 'Flask-RESTx', 'Custom topic...'],
+        Celery: ['Task Queues', 'Periodic Tasks', 'Chaining', 'Error Handling', 'Custom topic...'],
+        SQLAlchemy: ['Relationships', 'Sessions', 'Migrations', 'Query API', 'Custom topic...'],
+      }
+    },
+    Java: {
+      frameworks: ['Spring Boot', 'Hibernate', 'Micronaut', 'Quarkus'],
+      topics: {
+        'Spring Boot': ['Dependency Injection', 'Spring Data JPA', 'Security', 'REST Controllers', 'Actuator', 'Custom topic...'],
+        Hibernate: ['Entity Mapping', 'Criteria API', 'Caching', 'Lazy Loading', 'Custom topic...'],
+        Micronaut: ['AOT Compilation', 'HTTP Client', 'Bean Injection', 'Custom topic...'],
+        Quarkus: ['Native Image', 'Panache', 'Reactive', 'Custom topic...'],
+      }
+    },
+    Go: {
+      frameworks: ['Gin', 'Echo', 'Fiber', 'GORM'],
+      topics: {
+        Gin: ['Routing', 'Middleware', 'JSON Binding', 'Custom Validators', 'Custom topic...'],
+        Echo: ['Middleware', 'Routing', 'Data Binding', 'Custom topic...'],
+        Fiber: ['Context', 'Middleware', 'WebSockets', 'Custom topic...'],
+        GORM: ['Associations', 'Migrations', 'Hooks', 'Transactions', 'Custom topic...'],
+      }
+    },
+    Ruby: {
+      frameworks: ['Rails', 'Sinatra', 'Hanami'],
+      topics: {
+        Rails: ['ActiveRecord', 'Routing', 'Concerns', 'Background Jobs', 'Custom topic...'],
+        Sinatra: ['Routing', 'Helpers', 'Rack Middleware', 'Custom topic...'],
+        Hanami: ['Repositories', 'Interactors', 'Custom topic...'],
+      }
+    },
+    TypeScript: {
+      frameworks: ['NestJS', 'Next.js', 'Angular', 'tRPC'],
+      topics: {
+        NestJS: ['Decorators', 'Guards', 'Interceptors', 'Modules', 'Custom topic...'],
+        'Next.js': ['Type-safe Routing', 'Server Actions', 'API Routes', 'Custom topic...'],
+        Angular: ['Services', 'RxJS', 'Directives', 'Guards', 'Custom topic...'],
+        tRPC: ['Type-safe APIs', 'Routers', 'Middleware', 'Custom topic...'],
+      }
+    },
+    Rust: {
+      frameworks: ['Actix-web', 'Axum', 'Tokio', 'Diesel'],
+      topics: {
+        'Actix-web': ['Actors', 'Handlers', 'Extractors', 'Custom topic...'],
+        Axum: ['Routing', 'Middleware', 'State Management', 'Custom topic...'],
+        Tokio: ['Async/Await', 'Streams', 'Tasks', 'Custom topic...'],
+        Diesel: ['Schema', 'Associations', 'Migrations', 'Custom topic...'],
+      }
+    }
+  };
+
+  // ─── State ────────────────────────────────────────────────────────────────
+  let selectedLang = 'PHP';
+  let selectedFramework = 'Laravel';
+  let selectedCssFramework = 'None';
+  let selectedCssTopic = '';
+  let selectedTopic = 'Eloquent ORM';
+  let selectedTone = 'professional';
+  let selectedPostType = 'tutorial';
+
+  // ─── CSS Framework Topics ─────────────────────────────────────────────────
+  const cssTopics = {
+    Bootstrap: ['Grid System', 'Flexbox Utilities', 'Components', 'Modals & Offcanvas', 'Custom Theming', 'Responsive Breakpoints', 'Forms & Validation', 'Navbar', 'Bootstrap Icons', 'Custom topic...'],
+    'Tailwind CSS': ['Utility-First Approach', 'Custom Config', 'Dark Mode', 'JIT Compilation', 'Responsive Design', 'Animations & Transitions', 'Tailwind Plugins', 'Typography Plugin', 'Forms Plugin', 'Custom topic...'],
+    'Material UI': ['Theme Customization', 'sx Prop', 'Styled Components', 'Data Grid', 'MUI Icons', 'Responsive Layout', 'Form Controls', 'Dialog & Modals', 'Custom topic...'],
+    Bulma: ['Flexbox Grid', 'Components', 'Hero Sections', 'Modifiers', 'Columns System', 'Custom topic...'],
+    'Chakra UI': ['Component Theming', 'Color Mode', 'Responsive Styles', 'Custom Hooks', 'Form Components', 'Custom topic...'],
+    'Shadcn UI': ['Component Installation', 'Theming with CSS Vars', 'Form with Zod', 'Data Table', 'Dialog & Sheets', 'Custom topic...'],
+    DaisyUI: ['Themes', 'Component Classes', 'Custom Themes', 'Responsive Design', 'Plugin Setup', 'Custom topic...'],
+    Foundation: ['XY Grid', 'Motion UI', 'Responsive Design', 'Sass Variables', 'Orbit Slider', 'Custom topic...'],
+    'Ant Design': ['Design Tokens', 'Form Component', 'Table & Pagination', 'Theming', 'ProComponents', 'Custom topic...'],
+  };
+
+  // ─── Render Frameworks ────────────────────────────────────────────────────
+  function renderFrameworks(lang) {
+    const $g = $('#frameworkGroup').empty();
+    data[lang].frameworks.forEach((fw, i) => {
+      const active = i === 0 ? 'active' : '';
+      $g.append(`<span class="tag-chip fw ${active}" data-val="${fw}">${fw}</span>`);
+    });
+    selectedFramework = data[lang].frameworks[0];
+    renderTopics(lang, selectedFramework);
+  }
+
+  function renderTopics(lang, fw) {
+    const $g = $('#topicGroup').empty();
+    const topics = data[lang].topics[fw] || [];
+    topics.forEach((t, i) => {
+      if (t === 'Custom topic...') {
+        $g.append(`<span class="tag-chip topic" data-val="custom" id="customChip">+ Custom</span>`);
+      } else {
+        const active = i === 0 ? 'active' : '';
+        $g.append(`<span class="tag-chip topic ${active}" data-val="${t}">${t}</span>`);
+      }
+    });
+    selectedTopic = topics[0] !== 'Custom topic...' ? topics[0] : '';
+    $('#customTopicWrapper').hide();
+    $('#customTopic').val('');
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+  renderFrameworks('PHP');
+
+  // ─── Language click ───────────────────────────────────────────────────────
+  $(document).on('click', '#langGroup .tag-chip', function () {
+    $('#langGroup .tag-chip').removeClass('active');
+    $(this).addClass('active');
+    selectedLang = $(this).data('val');
+    renderFrameworks(selectedLang);
+  });
+
+  // ─── Framework click ──────────────────────────────────────────────────────
+  $(document).on('click', '#frameworkGroup .tag-chip', function () {
+    $('#frameworkGroup .tag-chip').removeClass('active');
+    $(this).addClass('active');
+    selectedFramework = $(this).data('val');
+    renderTopics(selectedLang, selectedFramework);
+  });
+
+  // ─── Topic click ──────────────────────────────────────────────────────────
+  $(document).on('click', '#topicGroup .tag-chip', function () {
+    $('#topicGroup .tag-chip').removeClass('active');
+    $(this).addClass('active');
+    const val = $(this).data('val');
+    if (val === 'custom') {
+      $('#customTopicWrapper').show();
+      selectedTopic = '';
+    } else {
+      selectedTopic = val;
+      $('#customTopicWrapper').hide();
+    }
+  });
+
+  $('#customTopic').on('input', function () {
+    selectedTopic = $(this).val().trim();
+  });
+
+  // ─── CSS Framework click ──────────────────────────────────────────────────
+  $(document).on('click', '#cssFrameworkGroup .tag-chip', function () {
+    $('#cssFrameworkGroup .tag-chip').removeClass('active');
+    $(this).addClass('active');
+    selectedCssFramework = $(this).data('val');
+    selectedCssTopic = '';
+
+    const $wrapper = $('#cssTopicWrapper');
+    const $tg = $('#cssTopicGroup').empty();
+
+    if (selectedCssFramework === 'None') {
+      $wrapper.hide();
+    } else {
+      const topics = cssTopics[selectedCssFramework] || [];
+      topics.forEach((t, i) => {
+        if (t === 'Custom topic...') {
+          $tg.append(`<span class="tag-chip topic" data-val="css-custom">+ Custom</span>`);
+        } else {
+          const active = i === 0 ? 'active' : '';
+          $tg.append(`<span class="tag-chip topic ${active}" data-val="${t}">${t}</span>`);
+        }
+      });
+      selectedCssTopic = topics[0] !== 'Custom topic...' ? topics[0] : '';
+      $wrapper.show();
+    }
+  });
+
+  // ─── CSS Topic click ──────────────────────────────────────────────────────
+  $(document).on('click', '#cssTopicGroup .tag-chip', function () {
+    $('#cssTopicGroup .tag-chip').removeClass('active');
+    $(this).addClass('active');
+    const val = $(this).data('val');
+    if (val === 'css-custom') {
+      selectedCssTopic = '';
+      // reuse existing custom input for simplicity — show a small inline prompt
+      const newVal = prompt('Enter custom CSS topic:');
+      if (newVal && newVal.trim()) selectedCssTopic = newVal.trim();
+    } else {
+      selectedCssTopic = val;
+    }
+  });
+  $(document).on('click', '#toneGroup .tone-btn', function () {
+    $('#toneGroup .tone-btn').removeClass('active');
+    $(this).addClass('active');
+    selectedTone = $(this).data('val');
+  });
+
+  // ─── Post type click ──────────────────────────────────────────────────────
+  $(document).on('click', '#postTypeGroup .post-type-btn', function () {
+    $('#postTypeGroup .post-type-btn').removeClass('active');
+    $(this).addClass('active');
+    selectedPostType = $(this).data('val');
+  });
+
+  // ─── Post Templates ───────────────────────────────────────────────────────
+  function generatePost(lang, fw, topic, tone, postType, cssFw, cssTopic) {
+    // Build CSS context string used in posts
+    const cssContext = (cssFw && cssFw !== 'None')
+      ? (cssTopic ? ` with ${cssFw} (${cssTopic})` : ` with ${cssFw}`)
+      : '';
+    const cssHashtag = (cssFw && cssFw !== 'None')
+      ? ` #${cssFw.replace(/\s/g,'').replace(/[^a-zA-Z0-9]/g,'')}` : '';
+    const cssLine = (cssFw && cssFw !== 'None')
+      ? `\n🎨 CSS Framework: ${cssFw}${cssTopic ? ` → ${cssTopic}` : ''}` : '';
+    const cssLine2 = (cssFw && cssFw !== 'None')
+      ? `\n• Pair it with ${cssFw} for rapid UI development${cssTopic ? ` — especially ${cssTopic}` : ''}` : '';
+    const cssMention = (cssFw && cssFw !== 'None') ? ` and ${cssFw}` : '';
+    const templates = {
+      tutorial: {
+        professional: [
+          `🚀 Mastering ${topic} in ${fw} (${lang})${cssContext}\n\nIf you're working with ${fw}${cssMention}, understanding ${topic} is a game-changer. Here's a concise breakdown:\n\n✅ What is ${topic}?\n${topic} is one of the most powerful features ${fw} offers. It allows developers to handle complex logic in a clean, expressive way.${cssLine}\n\n✅ Why it matters?\nInstead of writing raw, repetitive code, ${topic} lets you focus on business logic — not boilerplate.${cssLine2}\n\n✅ Quick Example:\n\`\`\`${lang.toLowerCase()}\n// Using ${topic} in ${fw}\n$result = ${fw.toLowerCase()}()->${topic.toLowerCase().replace(/\s/g, '_')}();\n\`\`\`\n\n✅ Pro Tips:\n• Always validate inputs before processing\n• Use ${fw}'s built-in helpers alongside ${topic}\n• Keep your code DRY and readable\n\nHave you used ${topic} in your ${fw} projects? Drop your experience below 👇\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #WebDevelopment #Programming #BackendDev #SoftwareEngineering`,
+        ],
+        casual: [
+          `💡 So I just spent the whole morning deep-diving into ${topic} with ${fw}${cssContext}... and honestly? My mind is blown 🤯\n\nHere's the thing — when I first started with ${fw}, ${topic} felt like black magic. But once it clicked, everything became SO much cleaner.\n\nLet me break it down real quick 👇\n\n🔹 ${topic} basically gives you a super clean way to handle [your logic] without writing a ton of repetitive ${lang} code${cssLine2}\n\n🔹 The syntax is actually really intuitive once you get the hang of it\n\n🔹 It plays PERFECTLY with the rest of the ${fw}${cssMention} ecosystem\n\nStill learning this stuff? That's totally fine. We all started somewhere 😊\n\nDrop a comment if you wanna see a full code walkthrough!\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #Dev #WebDev #CodeNewbie`,
+        ],
+        technical: [
+          `⚙️ Deep Dive: ${topic} in ${fw}${cssContext}\n\n${topic} is one of the more nuanced features in the ${fw} ecosystem. Here's a structured breakdown for developers already familiar with ${lang}:\n\n📌 Architecture:\n${topic} operates at the [layer] of ${fw}'s internals, hooking into [subsystem] to provide [capability].${cssLine}\n\n📌 Key Methods / APIs:\n• method_one() — handles [X]\n• method_two() — manages [Y]\n• method_three() — resolves [Z]\n\n📌 Performance Considerations:\n• Use eager loading to prevent N+1 queries\n• Cache results where appropriate\n• Profile with ${fw}'s built-in tooling${cssLine2}\n\n📌 Common Pitfalls:\n• Not cleaning up listeners/resources\n• Misusing [feature] leading to memory leaks\n• Ignoring exception handling at the service layer\n\nWhat's your production setup with ${topic}? Let's talk shop 🤝\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #SoftwareArchitecture #CleanCode #Programming`,
+        ],
+        inspirational: [
+          `🌟 One year ago, ${topic} in ${fw}${cssContext} felt impossible to me.\n\nI'd read the docs. Watch tutorials. Copy examples. But nothing stuck.\n\nThen something clicked.\n\nI stopped trying to memorize syntax and started focusing on WHY ${topic} exists in the first place.\n\n${topic} solves a real problem: it helps ${lang} developers write cleaner, more maintainable code by [core benefit].${cssLine2}\n\nOnce I understood the "why," the "how" became obvious.\n\n🔑 The lesson:\nDon't just learn HOW to use a tool. Learn WHY it was built.\n\nWhether you're just starting out with ${fw}${cssMention} or building production apps — keep going. Every expert was once a beginner staring at a blank screen wondering if they'd ever get it.\n\nYou will. 💪\n\nTag someone who's learning ${lang} right now! Let's lift each other up.\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #GrowthMindset #DevLife #LearningToCode`,
+        ],
+        storytelling: [
+          `📖 The day ${topic} saved our production deployment...\n\nIt was 11:47 PM. The client was waiting. Our ${fw}${cssMention} app was throwing cryptic errors in staging and we couldn't figure out why.\n\nWe'd been staring at ${lang} code for 6 hours straight.\n\nThen my senior dev said: "Are you using ${topic} correctly?"${cssLine}\n\n...\n\nWe weren't.\n\nTurns out we had a fundamental misunderstanding of how ${topic} works in ${fw}. We were fighting the framework instead of working with it.\n\n15 minutes later, after refactoring to use ${topic} properly:\n✅ All tests passed\n✅ Deployed to production\n✅ Client was thrilled\n\nWhat did I learn?\n\n1. Read the docs. Really read them.\n2. ${fw} is opinionated for a reason — respect the conventions.\n3. ${topic} is your friend, not your enemy.\n\nHas a framework feature ever saved your project at the last minute? Tell me below 👇\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #DevStories #WebDevelopment #SoftwareEngineering`,
+        ],
+        humorous: [
+          `Me before ${topic} in ${fw}${cssContext}: 🤯💀😭\n\nMe after ${topic} in ${fw}${cssContext}: 😎🚀✨\n\nNo but seriously, I spent 3 days writing ugly, repetitive ${lang} code when ${fw}'s ${topic} could've done it in like... 5 lines.${cssLine2}\n\nDeveloper tax: -72 hours. Lessons learned: priceless.\n\nHere's the thing about ${topic} nobody tells you:\n• It looks scary at first (it's not)\n• The docs are actually pretty good (shocking, I know)\n• Once you get it, you'll refactor every project you've ever touched\n\nThe real enemy wasn't ${topic}. It was my refusal to RTFM 📖\n\nAnyone else been victimized by their own stubbornness? 🙋‍♂️\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #DevHumor #ProgrammerLife #TrueStory`,
+        ],
+      },
+      tip: {
+        professional: [
+          `💡 Quick ${lang}${cssContext} tip: Using ${topic} in ${fw}\n\nOne pattern I recommend to every ${fw} developer:\n\nInstead of this ❌\n[verbose, problematic approach]\n\nDo this ✅\n[clean approach using ${topic}]${cssLine}\n\nWhy it matters:\n• Cleaner, more readable code\n• Better performance in high-traffic scenarios\n• Easier to unit test\n• Follows ${fw} conventions${cssLine2}\n\nBookmark this for your next ${fw} project 🔖\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #WebDev #CodingTips #Programming`,
+        ],
+        casual: [
+          `Hot tip for ${fw}${cssMention} devs 🔥\n\nIf you're not using ${topic} yet — you're making your life harder than it needs to be.${cssLine}\n\n3 reasons to start TODAY:\n\n1️⃣ Less code = fewer bugs\n2️⃣ Your teammates will actually understand your PRs\n3️⃣ ${fw} was literally designed with this in mind${cssLine2}\n\nTrust me, future-you will send present-you a thank you note 😄\n\nShare this with your dev team! 🚀\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #DevTips #WebDevelopment`,
+        ],
+      },
+      story: {
+        professional: [
+          `📌 How ${topic} in ${fw}${cssContext} changed the way our team builds ${lang} applications.\n\nWhen we started our project 18 months ago, we were writing everything manually. Every query, every response, every validation — and every UI component — by hand.\n\nThe codebase grew. Technical debt piled up. Onboarding new developers became a nightmare.\n\nThen we standardized on ${topic}${cssMention ? ` and adopted ${cssFw} for our frontend` : ''}.\n\nThe results after 3 months:\n📉 40% reduction in boilerplate code\n📉 60% faster feature development\n📈 Significantly improved code review speed\n📈 New devs productive within their first week${cssLine}\n\n${topic} wasn't magic. It required investment — learning, refactoring, documentation. But the ROI was undeniable.\n\nIf you're scaling a ${fw} team, I'd highly recommend evaluating whether ${topic} fits your architecture.\n\nHappy to share more specifics in the comments 👇\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #EngineeringLeadership #SoftwareDevelopment #TechTeams`,
+        ],
+        casual: [
+          `Real talk: ${topic} in ${fw}${cssContext} broke my brain for a week straight 😅\n\nHere's my honest story...\n\nDay 1: "This looks straightforward."\nDay 2: "Why isn't this working?!"\nDay 3: "I should just quit coding."\nDay 5: "Wait... OH. I see it now."\nDay 7: "I LOVE ${topic}!"\n\nThe breakthrough moment? I stopped trying to force ${lang} patterns I already knew and started thinking in the ${fw} way.${cssLine2}\n\n${topic} makes total sense once you embrace the framework's philosophy instead of fighting it.\n\nIf you're in the "Day 3" phase right now — hang in there. The click moment is coming 🙌\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #DevLife #LearningCurve #WebDev`,
+        ],
+      },
+      opinion: {
+        professional: [
+          `🤔 Unpopular opinion: Most ${fw}${cssMention} developers underuse ${topic}.\n\nI've reviewed hundreds of ${lang} codebases over the years. The pattern I see most consistently: developers know ${topic} exists, but reach for manual approaches out of habit.${cssLine}\n\nWhy does this matter?\n\n${topic} isn't just a convenience feature. It represents a fundamental design philosophy in ${fw} — [core principle]. When you bypass it, you're not just writing more code. You're swimming against the framework's current.\n\nThe teams I've seen succeed with ${fw} long-term all share one trait: deep fluency with ${topic} and the patterns around it.${cssLine2}\n\nMy recommendation: Before writing any ${lang} code in ${fw}, ask "Is there a ${fw} way to do this?" Nine times out of ten, ${topic} is part of that answer.\n\nDo you agree or disagree? Let's discuss 👇\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #SoftwareEngineering #Programming #WebDevelopment`,
+        ],
+        casual: [
+          `Spicy take incoming 🌶️\n\n${topic} in ${fw}${cssContext} is one of the most underrated features in all of ${lang} development.\n\nI said what I said.\n\nSo many developers I talk to either:\na) Don't know it exists\nb) Know it exists but are scared of it\nc) Tried it once, got confused, never went back\n\nAnd honestly? That's ${fw}'s documentation problem, not yours.${cssLine2}\n\nBut here's the deal — once you push through the learning curve, ${topic} will become one of your most-used tools. Full stop.\n\nDon't sleep on it. Your future codebase will thank you.\n\nThoughts? Agree? Disagree? Let me have it 😄\n\n#${lang} #${fw.replace(/\s/g,'').replace('.','').replace('-','')}${cssHashtag} #HotTake #WebDev #Developers`,
+        ],
+      },
+    };
+
+    const toneMap = {
+      professional: 'professional',
+      casual: 'casual',
+      inspirational: 'inspirational',
+      technical: 'technical',
+      storytelling: 'storytelling',
+      humorous: 'humorous',
+    };
+
+    const mapped = toneMap[tone] || 'professional';
+    const typeTemplates = templates[postType] || templates.tutorial;
+    const toneTemplates = typeTemplates[mapped] || typeTemplates.professional || typeTemplates.casual;
+
+    if (!toneTemplates || toneTemplates.length === 0) {
+      // Fallback
+      return templates.tutorial.professional[0];
+    }
+
+    const t = toneTemplates[Math.floor(Math.random() * toneTemplates.length)];
+    return t;
+  }
+
+  // ─── Generate ─────────────────────────────────────────────────────────────
+  function doGenerate() {
+    const topic = selectedTopic || $('#customTopic').val().trim();
+    if (!topic) {
+      $('#customTopic').focus().addClass('is-invalid');
+      setTimeout(() => $('#customTopic').removeClass('is-invalid'), 2000);
+      return;
+    }
+
+    // Show loading
+    $('#generateBtn').prop('disabled', true);
+    $('#btnText').html('<span class="spinner"></span> Generating...');
+
+    setTimeout(function () {
+      const post = generatePost(selectedLang, selectedFramework, topic, selectedTone, selectedPostType, selectedCssFramework, selectedCssTopic);
+
+      // Update LinkedIn card
+      const initials = 'DV';
+      $('#liAvatar').text(initials);
+      $('#liRole').text(`${selectedLang} / ${selectedFramework}${selectedCssFramework !== 'None' ? ' + ' + selectedCssFramework : ''} Developer`);
+      $('#liBody').text(post);
+
+      // Show card
+      $('#placeholderState').hide();
+      $('#linkedinCard').show().addClass('fade-in');
+      setTimeout(() => $('#linkedinCard').removeClass('fade-in'), 400);
+
+      // Show action buttons
+      $('#copyBtn, #editBtn, #regenerateBtn').show();
+      $('#postActionsBar').addClass('visible');
+
+      // Reset button
+      $('#generateBtn').prop('disabled', false);
+      $('#btnText').text('✨ Generate Post');
+    }, 900);
+  }
+
+  $('#generateBtn').on('click', doGenerate);
+  $('#regenerateBtn').on('click', doGenerate);
+
+  // ─── Copy ─────────────────────────────────────────────────────────────────
+  $('#copyBtn').on('click', function () {
+    const text = $('#liBody').text();
+    navigator.clipboard.writeText(text).then(() => {
+      $(this).text('✅ Copied!').addClass('copied');
+      setTimeout(() => { $(this).text('📋 Copy').removeClass('copied'); }, 2000);
+    });
+  });
+
+  // ─── Direct Share (LinkedIn share URL) ────────────────────────────────────
+  $('#directShareBtn').on('click', function () {
+    const postText = $('#liBody').text();
+    // Copy text first so user can paste it
+    navigator.clipboard.writeText(postText).then(() => {
+      // Open LinkedIn new post page
+      window.open('https://www.linkedin.com/feed/?shareActive=true', '_blank');
+      // Brief feedback
+      $(this).html('✅ Copied & Opening LinkedIn...');
+      setTimeout(() => {
+        $(this).html('<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg> Post to LinkedIn');
+      }, 3000);
+    }).catch(() => {
+      // Fallback if clipboard denied — just open LinkedIn
+      window.open('https://www.linkedin.com/feed/?shareActive=true', '_blank');
+    });
+  });
+
+  // ─── Manual Instructions Modal ────────────────────────────────────────────
+  $('#manualInstructBtn').on('click', function () {
+    $('#modalTextPreview').text($('#liBody').text());
+    $('#manualModal').addClass('open');
+    $('body').css('overflow', 'hidden');
+  });
+
+  $('#modalClose, #manualModal').on('click', function (e) {
+    if (e.target === this) {
+      $('#manualModal').removeClass('open');
+      $('body').css('overflow', '');
+    }
+  });
+
+  // Prevent modal box click from closing
+  $('.modal-box').on('click', function (e) { e.stopPropagation(); });
+
+  // Copy full post from modal
+  $('#modalCopyBtn').on('click', function () {
+    const text = $('#liBody').text();
+    navigator.clipboard.writeText(text).then(() => {
+      $(this).text('✅ Copied!');
+      setTimeout(() => $(this).text('📋 Copy Post Text'), 2000);
+    });
+  });
+
+  // Copy hashtags only
+  $('#modalCopyHashBtn').on('click', function () {
+    const text = $('#liBody').text();
+    const hashtagMatch = text.match(/(#\w+[\s\n]?)+$/);
+    const hashtags = hashtagMatch ? hashtagMatch[0].trim() : text.match(/#\w+/g)?.join(' ') || '';
+    if (hashtags) {
+      navigator.clipboard.writeText(hashtags).then(() => {
+        $(this).text('✅ Hashtags Copied!');
+        setTimeout(() => $(this).text('# Copy Hashtags Only'), 2000);
+      });
+    } else {
+      $(this).text('⚠️ No hashtags found');
+      setTimeout(() => $(this).text('# Copy Hashtags Only'), 2000);
+    }
+  });
+
+  // ─── Edit Modal ───────────────────────────────────────────────────────────
+  let editHistory = [];
+  let editHistoryIndex = -1;
+  let originalPostText = '';
+
+  function pushHistory(val) {
+    // Trim future
+    editHistory = editHistory.slice(0, editHistoryIndex + 1);
+    editHistory.push(val);
+    editHistoryIndex = editHistory.length - 1;
+  }
+
+  function openEditModal() {
+    const text = $('#liBody').text();
+    originalPostText = text;
+    editHistory = [text];
+    editHistoryIndex = 0;
+
+    $('#editTextarea').val(text);
+    updateEditMeta();
+    renderHashtagBadges();
+    $('#editModal').addClass('open');
+    $('body').css('overflow', 'hidden');
+    setTimeout(() => $('#editTextarea').focus(), 100);
+  }
+
+  function updateEditMeta() {
+    const ta = document.getElementById('editTextarea');
+    const val = ta.value;
+    const len = val.length;
+
+    // Char count
+    const $cc = $('#charCount');
+    $cc.text(`${len} / 3000 chars`);
+    $cc.removeClass('warn over');
+    if (len > 2800) $cc.addClass('over');
+    else if (len > 2400) $cc.addClass('warn');
+
+    // Cursor line/col
+    const pos = ta.selectionStart;
+    const before = val.substring(0, pos);
+    const lines = before.split('\n');
+    const line = lines.length;
+    const col = lines[lines.length - 1].length + 1;
+    $('#cursorPos').text(`Cursor: Line ${line}, Col ${col}`);
+    $('#editCursorBadge').text(`Ln ${line}, Col ${col}`);
+  }
+
+  // Open edit modal
+  $('#editBtn').on('click', openEditModal);
+
+  // Close
+  function closeEditModal(discard) {
+    if (discard) {
+      // do nothing, keep current liBody
+    }
+    $('#editModal').removeClass('open');
+    $('body').css('overflow', '');
+  }
+
+  $('#editModalClose, #editCancelBtn').on('click', function () { closeEditModal(true); });
+  $('#editModal').on('click', function (e) {
+    if (e.target === this) closeEditModal(true);
+  });
+  $('.edit-modal-box').on('click', function (e) { e.stopPropagation(); });
+
+  // Apply changes
+  $('#editApplyBtn').on('click', function () {
+    const newText = $('#editTextarea').val();
+    $('#liBody').text(newText);
+    closeEditModal(false);
+    // Also update modal text preview in case manual instructions modal is opened after
+  });
+
+  // Textarea events
+  $('#editTextarea').on('input keyup mouseup click', function () {
+    updateEditMeta();
+    pushHistory($(this).val());
+  });
+
+  // Toolbar emoji/format buttons
+  $(document).on('click', '.toolbar-btn[data-insert]', function () {
+    const ta = document.getElementById('editTextarea');
+    const ins = $(this).data('insert').replace(/\\n/g, '\n').replace(/\\`/g, '`');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const val = ta.value;
+    const newVal = val.substring(0, start) + ins + val.substring(end);
+    ta.value = newVal;
+    const newPos = start + ins.length;
+    ta.selectionStart = ta.selectionEnd = newPos;
+    ta.focus();
+    pushHistory(newVal);
+    updateEditMeta();
+  });
+
+  // Undo / Redo
+  $('#tbUndo').on('click', function () {
+    if (editHistoryIndex > 0) {
+      editHistoryIndex--;
+      $('#editTextarea').val(editHistory[editHistoryIndex]);
+      updateEditMeta();
+    }
+  });
+  $('#tbRedo').on('click', function () {
+    if (editHistoryIndex < editHistory.length - 1) {
+      editHistoryIndex++;
+      $('#editTextarea').val(editHistory[editHistoryIndex]);
+      updateEditMeta();
+    }
+  });
+
+  // Keyboard undo/redo in textarea
+  $('#editTextarea').on('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      if (editHistoryIndex > 0) {
+        editHistoryIndex--;
+        $(this).val(editHistory[editHistoryIndex]);
+        updateEditMeta();
+      }
+    }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+      e.preventDefault();
+      if (editHistoryIndex < editHistory.length - 1) {
+        editHistoryIndex++;
+        $(this).val(editHistory[editHistoryIndex]);
+        updateEditMeta();
+      }
+    }
+  });
+
+  // Quick snippets
+  $(document).on('click', '.snippet-chip[data-snippet]', function () {
+    const ta = document.getElementById('editTextarea');
+    const snippet = $(this).data('snippet').replace(/\\n/g, '\n');
+    const start = ta.selectionStart;
+    const val = ta.value;
+    const newVal = val.substring(0, start) + '\n' + snippet + val.substring(start);
+    ta.value = newVal;
+    const newPos = start + snippet.length + 1;
+    ta.selectionStart = ta.selectionEnd = newPos;
+    ta.focus();
+    pushHistory(newVal);
+    updateEditMeta();
+  });
+
+  // ─── Smart Insert by Position ─────────────────────────────────────────────
+  $('#doInsertBtn').on('click', function () {
+    const ta = document.getElementById('editTextarea');
+    const insertText = $('#customInsertText').val();
+    if (!insertText.trim()) return;
+
+    const pos = $('#insertPosition').val();
+    let val = ta.value;
+    let newVal = val;
+
+    if (pos === 'cursor') {
+      const cur = ta.selectionStart;
+      newVal = val.substring(0, cur) + '\n' + insertText + '\n' + val.substring(cur);
+    } else if (pos === 'start') {
+      newVal = insertText + '\n\n' + val;
+    } else if (pos === 'end') {
+      newVal = val + '\n\n' + insertText;
+    } else if (pos === 'before-hashtags') {
+      const hashIdx = val.search(/#\w/);
+      if (hashIdx !== -1) {
+        newVal = val.substring(0, hashIdx) + insertText + '\n\n' + val.substring(hashIdx);
+      } else {
+        newVal = val + '\n\n' + insertText;
+      }
+    } else if (pos === 'after-hashtags') {
+      const lastHash = val.lastIndexOf('#');
+      if (lastHash !== -1) {
+        const endOfHash = val.indexOf('\n', lastHash);
+        const insertAt = endOfHash !== -1 ? endOfHash : val.length;
+        newVal = val.substring(0, insertAt) + '\n\n' + insertText + val.substring(insertAt);
+      } else {
+        newVal = val + '\n\n' + insertText;
+      }
+    } else if (pos === 'before-last-para') {
+      const paras = val.split('\n\n');
+      if (paras.length > 1) {
+        paras.splice(paras.length - 1, 0, insertText);
+        newVal = paras.join('\n\n');
+      } else {
+        newVal = val + '\n\n' + insertText;
+      }
+    } else if (pos.startsWith('after-line')) {
+      const lineNum = parseInt(pos.replace('after-line', ''));
+      const lines = val.split('\n');
+      lines.splice(lineNum, 0, insertText);
+      newVal = lines.join('\n');
+    }
+
+    ta.value = newVal;
+    pushHistory(newVal);
+    updateEditMeta();
+    ta.focus();
+    $('#customInsertText').val('');
+  });
+
+  // ─── Find & Replace ───────────────────────────────────────────────────────
+  $('#doReplaceBtn').on('click', function () {
+    const ta = document.getElementById('editTextarea');
+    const find = $('#findText').val();
+    const replace = $('#replaceText').val();
+    if (!find) return;
+
+    let val = ta.value;
+    const replaceAll = $('#replaceAll').prop('checked');
+
+    if (replaceAll) {
+      val = val.split(find).join(replace);
+    } else {
+      const idx = val.indexOf(find);
+      if (idx !== -1) {
+        val = val.substring(0, idx) + replace + val.substring(idx + find.length);
+      } else {
+        // Visual feedback - flash the input
+        $('#findText').css('border-color', 'var(--danger)');
+        setTimeout(() => $('#findText').css('border-color', ''), 1000);
+        return;
+      }
+    }
+
+    ta.value = val;
+    pushHistory(val);
+    updateEditMeta();
+    ta.focus();
+  });
+
+  // ─── Line-specific Insert ─────────────────────────────────────────────────
+  $('#doLineInsertBtn').on('click', function () {
+    const ta = document.getElementById('editTextarea');
+    const lineNum = parseInt($('#lineNumber').val()) - 1; // 0-indexed
+    const mode = $('#lineInsertMode').val();
+    const text = $('#lineInsertText').val();
+    if (!text.trim() || isNaN(lineNum) || lineNum < 0) return;
+
+    const lines = ta.value.split('\n');
+    const clampedLine = Math.min(lineNum, lines.length);
+
+    if (mode === 'before') {
+      lines.splice(clampedLine, 0, text);
+    } else if (mode === 'after') {
+      lines.splice(clampedLine + 1, 0, text);
+    } else if (mode === 'replace') {
+      if (clampedLine < lines.length) {
+        lines[clampedLine] = text;
+      }
+    }
+
+    const newVal = lines.join('\n');
+    ta.value = newVal;
+    pushHistory(newVal);
+    updateEditMeta();
+
+    // Scroll to the edited line
+    const charsBefore = lines.slice(0, clampedLine).join('\n').length;
+    ta.selectionStart = ta.selectionEnd = charsBefore;
+    ta.focus();
+    $('#lineInsertText').val('');
+  });
+
+  // ─── Hashtag Manager ──────────────────────────────────────────────────────
+  function renderHashtagBadges() {
+    const val = $('#editTextarea').val();
+    const matches = val.match(/#\w+/g) || [];
+    const unique = [...new Set(matches)];
+    const $container = $('#currentHashtags');
+    $container.empty();
+    unique.forEach(tag => {
+      const $chip = $(`<span class="snippet-chip" style="cursor:default;display:inline-flex;align-items:center;gap:.3rem;">${tag} <span class="remove-tag" data-tag="${tag}" style="cursor:pointer;color:var(--danger);font-size:.8rem;">✕</span></span>`);
+      $container.append($chip);
+    });
+  }
+
+  // Remove hashtag
+  $(document).on('click', '.remove-tag', function () {
+    const tag = $(this).data('tag');
+    const ta = document.getElementById('editTextarea');
+    const newVal = ta.value.replace(new RegExp(tag.replace('#', '\\#') + '\\b', 'g'), '').replace(/\s{2,}/g, ' ').trim();
+    ta.value = newVal;
+    pushHistory(newVal);
+    updateEditMeta();
+    renderHashtagBadges();
+  });
+
+  // Add hashtag
+  $('#addHashtagBtn').on('click', function () {
+    let tag = $('#hashtagInput').val().trim();
+    if (!tag) return;
+    if (!tag.startsWith('#')) tag = '#' + tag;
+    tag = tag.replace(/\s/g, '');
+
+    const ta = document.getElementById('editTextarea');
+    const val = ta.value;
+    // Append before or after existing hashtags
+    const hashIdx = val.search(/#\w/);
+    let newVal;
+    if (hashIdx !== -1) {
+      // find the end of the hashtag block
+      const lastNL = val.lastIndexOf('\n');
+      newVal = val + ' ' + tag;
+    } else {
+      newVal = val.trimEnd() + '\n\n' + tag;
+    }
+    ta.value = newVal;
+    pushHistory(newVal);
+    updateEditMeta();
+    renderHashtagBadges();
+    $('#hashtagInput').val('');
+  });
+
+  $('#hashtagInput').on('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('#addHashtagBtn').click(); }
+  });
+
+  // Refresh hashtag badges when textarea changes
+  $('#editTextarea').on('input', function () { renderHashtagBadges(); });
+
+  // Close edit modal on Escape
+  $(document).on('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if ($('#editModal').hasClass('open')) closeEditModal(true);
+      else { $('#manualModal').removeClass('open'); $('body').css('overflow', ''); }
+    }
+  });
+
+});
+</script>
+</body>
+</html>

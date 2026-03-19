@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP Tech Stack Architecture Generator</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --dark-bg: #1a1a2e;
+            --card-bg: #16213e;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            padding: 2rem 0;
+        }
+
+        .header-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-section h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-section p {
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-select, .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .output-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .output-section.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .architecture-diagram {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border: 2px dashed var(--primary-color);
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .layer-box {
+            background: white;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .layer-box h5 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            margin: 0.3rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: var(--secondary-color);
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            margin: 2rem 0;
+        }
+
+        .feature-pill {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            margin: 0.2rem;
+            display: inline-block;
+            font-size: 0.85rem;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--primary-color);
+        }
+
+        .field-help {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+            font-style: italic;
+        }
+
+        .info-icon {
+            color: var(--primary-color);
+            cursor: help;
+            margin-left: 0.3rem;
+        }
+
+        .tooltip-inner {
+            max-width: 300px;
+            text-align: left;
+        }
+
+        .instruction-card {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid var(--primary-color);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instruction-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .instruction-card ul {
+            margin-bottom: 0;
+        }
+
+        .instruction-card li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        <!-- Header -->
+        <div class="header-section">
+            <h1><i class="bi bi-code-square"></i> PHP Tech Stack Architecture Generator</h1>
+            <p>Design your perfect PHP application architecture with best practices and modern technologies</p>
+        </div>
+
+        <!-- Instructions Card -->
+        <div class="instruction-card">
+            <h4><i class="bi bi-lightbulb-fill"></i> How to Use This Generator</h4>
+            <ul>
+                <li><strong>Step 1:</strong> Select your project type to determine the overall architecture pattern</li>
+                <li><strong>Step 2:</strong> Choose your preferred PHP framework and supporting technologies</li>
+                <li><strong>Step 3:</strong> Configure databases, caching, and queue systems based on your requirements</li>
+                <li><strong>Step 4:</strong> Select your expected scale to get appropriate scaling recommendations</li>
+                <li><strong>Step 5:</strong> Enable additional features like Docker, CI/CD, or monitoring as needed</li>
+                <li><strong>Step 6:</strong> Click "Generate Architecture" to receive your customized tech stack guide</li>
+            </ul>
+            <p class="mb-0 mt-2"><i class="bi bi-info-circle"></i> Hover over the <i class="bi bi-question-circle-fill info-icon"></i> icons for detailed explanations of each field.</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="form-card">
+            <h3><i class="bi bi-gear-fill"></i> Configure Your Stack</h3>
+            
+            <div class="row">
+                <!-- Project Type -->
+                <div class="col-md-6 mb-3">
+                    <label for="projectType" class="form-label">
+                        Project Type
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Choose the type of application you're building. This determines the recommended architecture pattern and API structure."></i>
+                    </label>
+                    <select class="form-select" id="projectType">
+                        <option value="web-app">Web Application</option>
+                        <option value="rest-api">REST API</option>
+                        <option value="microservices">Microservices</option>
+                        <option value="cms">Content Management System</option>
+                        <option value="e-commerce">E-commerce Platform</option>
+                        <option value="saas">SaaS Application</option>
+                    </select>
+                    <div class="field-help">Defines your application's primary purpose and architecture style</div>
+                </div>
+
+                <!-- PHP Framework -->
+                <div class="col-md-6 mb-3">
+                    <label for="framework" class="form-label">
+                        PHP Framework
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Select your preferred PHP framework. Laravel and Symfony are full-featured, while Slim and Lumen are lightweight for APIs."></i>
+                    </label>
+                    <select class="form-select" id="framework">
+                        <option value="laravel">Laravel</option>
+                        <option value="symfony">Symfony</option>
+                        <option value="codeigniter">CodeIgniter</option>
+                        <option value="yii">Yii2</option>
+                        <option value="slim">Slim Framework</option>
+                        <option value="lumen">Lumen</option>
+                        <option value="laminas">Laminas (Zend)</option>
+                    </select>
+                    <div class="field-help">The backbone of your application - choose based on project complexity and team expertise</div>
+                </div>
+
+                <!-- Database -->
+                <div class="col-md-6 mb-3">
+                    <label for="database" class="form-label">
+                        Primary Database
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Your main data storage. MySQL/MariaDB for general use, PostgreSQL for complex queries, MongoDB for flexible schemas."></i>
+                    </label>
+                    <select class="form-select" id="database">
+                        <option value="mysql">MySQL</option>
+                        <option value="postgresql">PostgreSQL</option>
+                        <option value="mariadb">MariaDB</option>
+                        <option value="sqlite">SQLite</option>
+                        <option value="mongodb">MongoDB</option>
+                    </select>
+                    <div class="field-help">Choose based on data structure needs and scaling requirements</div>
+                </div>
+
+                <!-- Cache System -->
+                <div class="col-md-6 mb-3">
+                    <label for="cache" class="form-label">
+                        Caching System
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Improve performance by caching frequent queries. Redis is most versatile, Memcached for simple key-value, APCu for single-server setups."></i>
+                    </label>
+                    <select class="form-select" id="cache">
+                        <option value="redis">Redis</option>
+                        <option value="memcached">Memcached</option>
+                        <option value="apcu">APCu</option>
+                        <option value="file">File Cache</option>
+                        <option value="none">None</option>
+                    </select>
+                    <div class="field-help">Critical for performance - Redis recommended for production applications</div>
+                </div>
+
+                <!-- Frontend Framework -->
+                <div class="col-md-6 mb-3">
+                    <label for="frontend" class="form-label">
+                        Frontend Framework
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Choose your client-side framework. Vue.js and React for SPAs, Alpine.js for lightweight interactivity, jQuery for simple enhancements."></i>
+                    </label>
+                    <select class="form-select" id="frontend">
+                        <option value="vue">Vue.js</option>
+                        <option value="react">React</option>
+                        <option value="alpine">Alpine.js</option>
+                        <option value="jquery">jQuery</option>
+                        <option value="vanilla">Vanilla JS</option>
+                        <option value="inertia">Inertia.js</option>
+                    </select>
+                    <div class="field-help">Determines your frontend architecture and user experience capabilities</div>
+                </div>
+
+                <!-- Queue System -->
+                <div class="col-md-6 mb-3">
+                    <label for="queue" class="form-label">
+                        Queue System
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Handle background jobs like emails, notifications, and heavy processing. Essential for scaling and user experience."></i>
+                    </label>
+                    <select class="form-select" id="queue">
+                        <option value="redis-queue">Redis Queue</option>
+                        <option value="rabbitmq">RabbitMQ</option>
+                        <option value="beanstalkd">Beanstalkd</option>
+                        <option value="sqs">Amazon SQS</option>
+                        <option value="none">None</option>
+                    </select>
+                    <div class="field-help">Offload time-consuming tasks to background workers for better performance</div>
+                </div>
+
+                <!-- Search Engine -->
+                <div class="col-md-6 mb-3">
+                    <label for="search" class="form-label">
+                        Search Engine
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Advanced search capabilities for large datasets. Elasticsearch for complex queries, Algolia for speed, Meilisearch for simplicity."></i>
+                    </label>
+                    <select class="form-select" id="search">
+                        <option value="none">None</option>
+                        <option value="elasticsearch">Elasticsearch</option>
+                        <option value="algolia">Algolia</option>
+                        <option value="meilisearch">Meilisearch</option>
+                        <option value="sphinx">Sphinx</option>
+                    </select>
+                    <div class="field-help">Add when you need fast, full-text search across large amounts of content</div>
+                </div>
+
+                <!-- Scale -->
+                <div class="col-md-6 mb-3">
+                    <label for="scale" class="form-label">
+                        Expected Scale
+                        <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                           title="Estimate your user base to get appropriate infrastructure and scaling recommendations. Be realistic but plan for growth."></i>
+                    </label>
+                    <select class="form-select" id="scale">
+                        <option value="small">Small (< 10k users)</option>
+                        <option value="medium">Medium (10k - 100k users)</option>
+                        <option value="large">Large (100k - 1M users)</option>
+                        <option value="enterprise">Enterprise (1M+ users)</option>
+                    </select>
+                    <div class="field-help">Determines infrastructure complexity and scaling strategies recommended</div>
+                </div>
+            </div>
+
+            <!-- Additional Features -->
+            <div class="mb-3">
+                <label class="form-label">
+                    Additional Features
+                    <i class="bi bi-question-circle-fill info-icon" data-bs-toggle="tooltip" data-bs-placement="top" 
+                       title="Select optional features to include in your architecture. These enhance development workflow and production reliability."></i>
+                </label>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="realtime" value="realtime">
+                            <label class="form-check-label" for="realtime">
+                                Real-time Features
+                            </label>
+                        </div>
+                        <div class="field-help">WebSockets for chat, notifications, live updates</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="cdn" value="cdn">
+                            <label class="form-check-label" for="cdn">
+                                CDN Integration
+                            </label>
+                        </div>
+                        <div class="field-help">Content delivery network for faster global access</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="docker" value="docker">
+                            <label class="form-check-label" for="docker">
+                                Docker Containerization
+                            </label>
+                        </div>
+                        <div class="field-help">Consistent environments across dev and production</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="ci-cd" value="ci-cd">
+                            <label class="form-check-label" for="ci-cd">
+                                CI/CD Pipeline
+                            </label>
+                        </div>
+                        <div class="field-help">Automated testing and deployment workflows</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="monitoring" value="monitoring">
+                            <label class="form-check-label" for="monitoring">
+                                Monitoring & Logging
+                            </label>
+                        </div>
+                        <div class="field-help">Track errors, performance, and application health</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="testing" value="testing">
+                            <label class="form-check-label" for="testing">
+                                Automated Testing
+                            </label>
+                        </div>
+                        <div class="field-help">Unit, integration, and feature testing setup</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <div class="text-center mt-4">
+                <button class="btn btn-generate" id="generateBtn">
+                    <i class="bi bi-lightning-charge-fill"></i> Generate Architecture
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Generating your architecture...</p>
+        </div>
+
+        <!-- Output Section -->
+        <div class="output-section" id="outputSection">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-diagram-3-fill"></i> Your Tech Stack Architecture</h2>
+                <div>
+                    <button class="copy-btn me-2" id="copyBtn">
+                        <i class="bi bi-clipboard"></i> Copy to Clipboard
+                    </button>
+                    <button class="copy-btn" id="generatePdfBtn">
+                        <i class="bi bi-file-earmark-pdf-fill"></i> Generate PDF
+                    </button>
+                </div>
+            </div>
+
+            <div id="architectureOutput"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- html2canvas for HTML to canvas conversion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Initialize Bootstrap tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // Generate Architecture Button Click
+            $('#generateBtn').click(function() {
+                generateArchitecture();
+            });
+
+            // Copy to Clipboard
+            $('#copyBtn').click(function() {
+                const content = $('#architectureOutput').text();
+                navigator.clipboard.writeText(content).then(function() {
+                    const btn = $('#copyBtn');
+                    const originalText = btn.html();
+                    btn.html('<i class="bi bi-check2"></i> Copied!');
+                    setTimeout(function() {
+                        btn.html(originalText);
+                    }, 2000);
+                });
+            });
+
+            // Generate PDF
+            $('#generatePdfBtn').click(function() {
+                const btn = $('#generatePdfBtn');
+                const originalText = btn.html();
+                btn.html('<i class="bi bi-hourglass-split"></i> Generating...').prop('disabled', true);
+
+                // Get configuration for filename
+                const projectType = $('#projectType option:selected').text();
+                const framework = $('#framework option:selected').text();
+                const timestamp = new Date().toISOString().split('T')[0];
+                const filename = `${framework}-${projectType.replace(/\s+/g, '-')}-Architecture-${timestamp}.pdf`;
+
+                // Use html2canvas to capture the architecture output
+                html2canvas(document.querySelector('#architectureOutput'), {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const { jsPDF } = window.jspdf;
+                    
+                    // Calculate dimensions
+                    const imgWidth = 210; // A4 width in mm
+                    const pageHeight = 297; // A4 height in mm
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    let heightLeft = imgHeight;
+                    let position = 0;
+
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    
+                    // Add title page
+                    pdf.setFillColor(102, 126, 234);
+                    pdf.rect(0, 0, 210, 297, 'F');
+                    
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.setFontSize(32);
+                    pdf.text('PHP Tech Stack', 105, 100, { align: 'center' });
+                    pdf.text('Architecture Guide', 105, 120, { align: 'center' });
+                    
+                    pdf.setFontSize(16);
+                    pdf.text(projectType, 105, 150, { align: 'center' });
+                    pdf.text(`Framework: ${framework}`, 105, 165, { align: 'center' });
+                    
+                    pdf.setFontSize(12);
+                    pdf.text(`Generated: ${new Date().toLocaleDateString()}`, 105, 250, { align: 'center' });
+                    
+                    // Add architecture content
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+
+                    // Add additional pages if needed
+                    while (heightLeft >= 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+
+                    // Save the PDF
+                    pdf.save(filename);
+                    
+                    // Reset button
+                    btn.html('<i class="bi bi-check2"></i> PDF Generated!').prop('disabled', false);
+                    setTimeout(function() {
+                        btn.html(originalText);
+                    }, 3000);
+                }).catch(error => {
+                    console.error('Error generating PDF:', error);
+                    btn.html('<i class="bi bi-x-circle"></i> Error!').prop('disabled', false);
+                    setTimeout(function() {
+                        btn.html(originalText);
+                    }, 3000);
+                });
+            });
+
+            function generateArchitecture() {
+                // Show loading spinner
+                $('#loadingSpinner').fadeIn();
+                $('#outputSection').removeClass('show');
+
+                // Simulate loading time
+                setTimeout(function() {
+                    const config = {
+                        projectType: $('#projectType').val(),
+                        framework: $('#framework').val(),
+                        database: $('#database').val(),
+                        cache: $('#cache').val(),
+                        frontend: $('#frontend').val(),
+                        queue: $('#queue').val(),
+                        search: $('#search').val(),
+                        scale: $('#scale').val(),
+                        features: {
+                            realtime: $('#realtime').is(':checked'),
+                            cdn: $('#cdn').is(':checked'),
+                            docker: $('#docker').is(':checked'),
+                            cicd: $('#ci-cd').is(':checked'),
+                            monitoring: $('#monitoring').is(':checked'),
+                            testing: $('#testing').is(':checked')
+                        }
+                    };
+
+                    const architecture = buildArchitecture(config);
+                    $('#architectureOutput').html(architecture);
+                    
+                    $('#loadingSpinner').fadeOut(function() {
+                        $('#outputSection').addClass('show');
+                        $('html, body').animate({
+                            scrollTop: $('#outputSection').offset().top - 100
+                        }, 500);
+                    });
+                }, 1500);
+            }
+
+            function buildArchitecture(config) {
+                let html = '';
+
+                // Project Overview
+                html += `
+                    <div class="layer-box">
+                        <h5><i class="bi bi-info-circle-fill"></i> Project Overview</h5>
+                        <p><strong>Type:</strong> ${getProjectTypeName(config.projectType)}</p>
+                        <p><strong>Scale:</strong> ${config.scale.charAt(0).toUpperCase() + config.scale.slice(1)}</p>
+                        <p><strong>Primary Stack:</strong> 
+                            <span class="tech-badge">${config.framework.toUpperCase()}</span>
+                            <span class="tech-badge">${config.database.toUpperCase()}</span>
+                            <span class="tech-badge">${config.frontend.toUpperCase()}</span>
+                        </p>
+                    </div>
+                `;
+
+                // Architecture Layers
+                html += `<div class="architecture-diagram">`;
+                
+                // Presentation Layer
+                html += `
+                    <div class="layer-box">
+                        <h5><i class="bi bi-display"></i> Presentation Layer</h5>
+                        <p><strong>Frontend Framework:</strong> <span class="tech-badge">${config.frontend}</span></p>
+                        <p><strong>UI Framework:</strong> <span class="tech-badge">Bootstrap 5</span></p>
+                        ${config.features.cdn ? '<p><strong>CDN:</strong> <span class="tech-badge">CloudFlare / AWS CloudFront</span></p>' : ''}
+                        <p><strong>Asset Management:</strong> <span class="tech-badge">Webpack / Vite</span></p>
+                    </div>
+                `;
+
+                // Application Layer
+                html += `
+                    <div class="layer-box">
+                        <h5><i class="bi bi-code-slash"></i> Application Layer</h5>
+                        <p><strong>Framework:</strong> <span class="tech-badge">${config.framework}</span></p>
+                        <p><strong>Architecture Pattern:</strong> <span class="tech-badge">${getArchitecturePattern(config.projectType)}</span></p>
+                        <p><strong>API Type:</strong> <span class="tech-badge">${getApiType(config.projectType)}</span></p>
+                        <p><strong>Authentication:</strong> <span class="tech-badge">JWT / OAuth 2.0</span></p>
+                        ${config.features.realtime ? '<p><strong>Real-time:</strong> <span class="tech-badge">WebSockets / Pusher</span></p>' : ''}
+                    </div>
+                `;
+
+                // Business Logic Layer
+                html += `
+                    <div class="layer-box">
+                        <h5><i class="bi bi-cpu"></i> Business Logic Layer</h5>
+                        <p><strong>Design Pattern:</strong> <span class="tech-badge">Repository Pattern</span> <span class="tech-badge">Service Layer</span></p>
+                        <p><strong>Validation:</strong> <span class="tech-badge">Request Validation</span> <span class="tech-badge">Form Requests</span></p>
+                        <p><strong>Events:</strong> <span class="tech-badge">Event Dispatcher</span></p>
+                        ${config.queue !== 'none' ? `<p><strong>Queue System:</strong> <span class="tech-badge">${config.queue}</span></p>` : ''}
+                    </div>
+                `;
+
+                // Data Layer
+                html += `
+                    <div class="layer-box">
+                        <h5><i class="bi bi-database"></i> Data Layer</h5>
+                        <p><strong>Primary Database:</strong> <span class="tech-badge">${config.database}</span></p>
+                        <p><strong>ORM:</strong> <span class="tech-badge">${getORM(config.framework)}</span></p>
+                        ${config.cache !== 'none' ? `<p><strong>Cache:</strong> <span class="tech-badge">${config.cache}</span></p>` : ''}
+                        ${config.search !== 'none' ? `<p><strong>Search Engine:</strong> <span class="tech-badge">${config.search}</span></p>` : ''}
+                        <p><strong>Migrations:</strong> <span class="tech-badge">Database Migrations</span></p>
+                    </div>
+                `;
+
+                html += `</div>`;
+
+                // DevOps & Infrastructure
+                if (config.features.docker || config.features.cicd || config.features.monitoring) {
+                    html += `
+                        <div class="section-divider"></div>
+                        <div class="layer-box">
+                            <h5><i class="bi bi-cloud"></i> DevOps & Infrastructure</h5>
+                            ${config.features.docker ? '<p><strong>Containerization:</strong> <span class="tech-badge">Docker</span> <span class="tech-badge">Docker Compose</span></p>' : ''}
+                            ${config.features.cicd ? '<p><strong>CI/CD:</strong> <span class="tech-badge">GitHub Actions</span> <span class="tech-badge">GitLab CI</span></p>' : ''}
+                            ${config.features.monitoring ? '<p><strong>Monitoring:</strong> <span class="tech-badge">New Relic</span> <span class="tech-badge">Sentry</span> <span class="tech-badge">ELK Stack</span></p>' : ''}
+                            ${config.features.testing ? '<p><strong>Testing:</strong> <span class="tech-badge">PHPUnit</span> <span class="tech-badge">Pest</span> <span class="tech-badge">Browser Tests</span></p>' : ''}
+                        </div>
+                    `;
+                }
+
+                // Recommended Packages
+                html += `
+                    <div class="section-divider"></div>
+                    <div class="layer-box">
+                        <h5><i class="bi bi-box-seam"></i> Recommended Packages</h5>
+                        ${getRecommendedPackages(config)}
+                    </div>
+                `;
+
+                // Directory Structure
+                html += `
+                    <div class="section-divider"></div>
+                    <div class="layer-box">
+                        <h5><i class="bi bi-folder-fill"></i> Recommended Directory Structure</h5>
+                        ${getDirectoryStructure(config.framework)}
+                    </div>
+                `;
+
+                // Configuration Example
+                html += `
+                    <div class="section-divider"></div>
+                    <div class="layer-box">
+                        <h5><i class="bi bi-file-code"></i> Sample Configuration</h5>
+                        ${getConfigExample(config)}
+                    </div>
+                `;
+
+                // Best Practices
+                html += `
+                    <div class="section-divider"></div>
+                    <div class="layer-box">
+                        <h5><i class="bi bi-star-fill"></i> Best Practices</h5>
+                        ${getBestPractices(config)}
+                    </div>
+                `;
+
+                // Scaling Recommendations
+                html += `
+                    <div class="section-divider"></div>
+                    <div class="layer-box">
+                        <h5><i class="bi bi-arrow-up-circle-fill"></i> Scaling Recommendations</h5>
+                        ${getScalingRecommendations(config.scale)}
+                    </div>
+                `;
+
+                return html;
+            }
+
+            function getProjectTypeName(type) {
+                const names = {
+                    'web-app': 'Web Application',
+                    'rest-api': 'REST API',
+                    'microservices': 'Microservices Architecture',
+                    'cms': 'Content Management System',
+                    'e-commerce': 'E-commerce Platform',
+                    'saas': 'SaaS Application'
+                };
+                return names[type] || type;
+            }
+
+            function getArchitecturePattern(type) {
+                const patterns = {
+                    'web-app': 'MVC',
+                    'rest-api': 'RESTful API',
+                    'microservices': 'Microservices',
+                    'cms': 'MVC with Plugin System',
+                    'e-commerce': 'Layered Architecture',
+                    'saas': 'Multi-tenant MVC'
+                };
+                return patterns[type] || 'MVC';
+            }
+
+            function getApiType(type) {
+                if (type === 'rest-api' || type === 'microservices') return 'RESTful JSON API';
+                if (type === 'saas') return 'REST API + GraphQL';
+                return 'RESTful API';
+            }
+
+            function getORM(framework) {
+                const orms = {
+                    'laravel': 'Eloquent ORM',
+                    'symfony': 'Doctrine ORM',
+                    'codeigniter': 'Query Builder',
+                    'yii': 'Active Record',
+                    'slim': 'Custom ORM',
+                    'lumen': 'Eloquent ORM',
+                    'laminas': 'Doctrine ORM'
+                };
+                return orms[framework] || 'PDO';
+            }
+
+            function getRecommendedPackages(config) {
+                let packages = '<div class="row">';
+                
+                const commonPackages = [
+                    'guzzlehttp/guzzle - HTTP Client',
+                    'monolog/monolog - Logging',
+                    'vlucas/phpdotenv - Environment Variables',
+                    'ramsey/uuid - UUID Generation',
+                    'carbon/carbon - Date/Time Handling'
+                ];
+
+                if (config.features.testing) {
+                    commonPackages.push('phpunit/phpunit - Testing Framework');
+                    commonPackages.push('fakerphp/faker - Test Data Generation');
+                }
+
+                if (config.projectType === 'rest-api') {
+                    commonPackages.push('league/fractal - API Response Transformer');
+                }
+
+                if (config.features.monitoring) {
+                    commonPackages.push('sentry/sentry - Error Tracking');
+                }
+
+                commonPackages.forEach(pkg => {
+                    packages += `<div class="col-md-6"><span class="feature-pill">${pkg}</span></div>`;
+                });
+
+                packages += '</div>';
+                return packages;
+            }
+
+            function getDirectoryStructure(framework) {
+                if (framework === 'laravel' || framework === 'lumen') {
+                    return `<div class="code-block">
+app/
+├── Http/
+│   ├── Controllers/
+│   ├── Middleware/
+│   └── Requests/
+├── Models/
+├── Services/
+├── Repositories/
+└── Events/
+config/
+database/
+│   ├── migrations/
+│   └── seeders/
+resources/
+│   ├── views/
+│   └── assets/
+routes/
+│   ├── web.php
+│   └── api.php
+storage/
+tests/
+public/
+vendor/
+.env
+composer.json</div>`;
+                }
+                
+                return `<div class="code-block">
+src/
+├── Controller/
+├── Entity/
+├── Repository/
+├── Service/
+└── EventListener/
+config/
+public/
+templates/
+tests/
+var/
+vendor/
+.env
+composer.json</div>`;
+            }
+
+            function getConfigExample(config) {
+                let example = `<div class="code-block">`;
+                
+                if (config.framework === 'laravel') {
+                    example += `// .env Configuration
+APP_NAME="${getProjectTypeName(config.projectType)}"
+APP_ENV=production
+APP_DEBUG=false
+
+DB_CONNECTION=${config.database}
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_database
+
+${config.cache !== 'none' ? `CACHE_DRIVER=${config.cache}` : ''}
+${config.queue !== 'none' ? `QUEUE_CONNECTION=${config.queue}` : ''}
+${config.features.realtime ? 'BROADCAST_DRIVER=pusher' : ''}
+
+// config/database.php
+'${config.database}' => [
+    'driver' => '${config.database}',
+    'host' => env('DB_HOST', '127.0.0.1'),
+    'port' => env('DB_PORT', '3306'),
+    'database' => env('DB_DATABASE', 'forge'),
+    'username' => env('DB_USERNAME', 'forge'),
+    'password' => env('DB_PASSWORD', ''),
+    'charset' => 'utf8mb4',
+    'collation' => 'utf8mb4_unicode_ci',
+]`;
+                } else {
+                    example += `# Database Configuration
+DATABASE_URL="${config.database}://user:pass@localhost:5432/db_name"
+
+# Cache Configuration
+${config.cache !== 'none' ? `CACHE_ADAPTER=${config.cache}` : '# No cache configured'}
+
+# Queue Configuration
+${config.queue !== 'none' ? `QUEUE_DSN=${config.queue}://localhost` : '# No queue configured'}`;
+                }
+                
+                example += `</div>`;
+                return example;
+            }
+
+            function getBestPractices(config) {
+                let practices = '<ul>';
+                practices += '<li><strong>Follow PSR Standards:</strong> Implement PSR-12 coding style and PSR-4 autoloading</li>';
+                practices += '<li><strong>Use Dependency Injection:</strong> Implement DI for better testability and maintainability</li>';
+                practices += '<li><strong>Environment Variables:</strong> Never commit .env files or credentials to version control</li>';
+                practices += '<li><strong>Database Migrations:</strong> Always use migrations for database schema changes</li>';
+                practices += '<li><strong>API Versioning:</strong> Implement versioning for your APIs (v1, v2, etc.)</li>';
+                
+                if (config.cache !== 'none') {
+                    practices += '<li><strong>Cache Strategy:</strong> Implement cache invalidation and use cache tags for better control</li>';
+                }
+                
+                if (config.features.testing) {
+                    practices += '<li><strong>Test Coverage:</strong> Aim for 80%+ code coverage with unit and integration tests</li>';
+                }
+                
+                if (config.scale === 'large' || config.scale === 'enterprise') {
+                    practices += '<li><strong>Database Optimization:</strong> Use indexes, query optimization, and read replicas</li>';
+                    practices += '<li><strong>Horizontal Scaling:</strong> Design stateless applications for easy horizontal scaling</li>';
+                }
+                
+                practices += '<li><strong>Security:</strong> Implement CSRF protection, input validation, and prepared statements</li>';
+                practices += '<li><strong>Error Handling:</strong> Use proper exception handling and logging</li>';
+                practices += '<li><strong>Documentation:</strong> Maintain API documentation using tools like Swagger/OpenAPI</li>';
+                practices += '</ul>';
+                
+                return practices;
+            }
+
+            function getScalingRecommendations(scale) {
+                let recommendations = '';
+                
+                if (scale === 'small') {
+                    recommendations = `
+                        <p><strong>For Small Scale Applications:</strong></p>
+                        <ul>
+                            <li>Single server deployment is sufficient</li>
+                            <li>Use file-based or Redis cache</li>
+                            <li>MySQL/PostgreSQL single instance</li>
+                            <li>Basic monitoring with error logging</li>
+                            <li>Manual deployment or simple CI/CD</li>
+                        </ul>
+                    `;
+                } else if (scale === 'medium') {
+                    recommendations = `
+                        <p><strong>For Medium Scale Applications:</strong></p>
+                        <ul>
+                            <li>Separate web and database servers</li>
+                            <li>Implement Redis/Memcached for caching</li>
+                            <li>Use database connection pooling</li>
+                            <li>Implement queue system for background jobs</li>
+                            <li>Set up automated backups</li>
+                            <li>Use CDN for static assets</li>
+                            <li>Implement basic monitoring and alerting</li>
+                        </ul>
+                    `;
+                } else if (scale === 'large') {
+                    recommendations = `
+                        <p><strong>For Large Scale Applications:</strong></p>
+                        <ul>
+                            <li>Load balancer with multiple app servers</li>
+                            <li>Database read replicas for read-heavy operations</li>
+                            <li>Dedicated cache cluster (Redis Cluster)</li>
+                            <li>Message queue system (RabbitMQ/SQS)</li>
+                            <li>Full-stack monitoring (APM, logs, metrics)</li>
+                            <li>Auto-scaling groups</li>
+                            <li>Database sharding for horizontal scaling</li>
+                            <li>Microservices architecture consideration</li>
+                        </ul>
+                    `;
+                } else {
+                    recommendations = `
+                        <p><strong>For Enterprise Scale Applications:</strong></p>
+                        <ul>
+                            <li>Multi-region deployment for high availability</li>
+                            <li>Database clustering with automatic failover</li>
+                            <li>Distributed caching with Redis Cluster</li>
+                            <li>Message queue with high availability setup</li>
+                            <li>Kubernetes orchestration for containers</li>
+                            <li>Service mesh for microservices communication</li>
+                            <li>Advanced monitoring with distributed tracing</li>
+                            <li>CDN with edge computing capabilities</li>
+                            <li>Disaster recovery and backup strategies</li>
+                            <li>Zero-downtime deployment pipelines</li>
+                        </ul>
+                    `;
+                }
+                
+                return recommendations;
+            }
+        });
+    </script>
+</body>
+</html>

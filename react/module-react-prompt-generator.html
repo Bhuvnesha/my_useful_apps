@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Component Prompt Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #111111;
+            --accent-primary: #00ff87;
+            --accent-secondary: #ff0080;
+            --accent-tertiary: #00d4ff;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --text-muted: #555555;
+            --border: #333333;
+            --glow: rgba(0, 255, 135, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 135, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 135, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding: 3rem 0;
+            position: relative;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -2px;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* Main grid layout */
+        .generator-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 968px) {
+            .generator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card styling */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-tertiary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 8px 32px rgba(0, 255, 135, 0.1);
+        }
+
+        .card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title::before {
+            content: '▸';
+            font-size: 1.2rem;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-family: 'Space Mono', monospace;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            border-radius: 0;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--glow);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2300ff87'%3E%3Cpath d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        /* Checkbox groups */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            position: relative;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            user-select: none;
+        }
+
+        .checkbox-label::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            background: transparent;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked + .checkbox-label {
+            background: rgba(0, 255, 135, 0.1);
+            border-color: var(--accent-primary);
+        }
+
+        .checkbox-item input[type="checkbox"]:checked + .checkbox-label::before {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            box-shadow: inset 0 0 0 3px var(--bg-secondary);
+        }
+
+        .checkbox-label:hover {
+            border-color: var(--accent-primary);
+        }
+
+        /* Output section */
+        .output-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            position: relative;
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .output-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 2rem;
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-primary);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .btn:hover {
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .btn-secondary {
+            border-color: var(--text-secondary);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary::before {
+            background: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            color: var(--bg-primary);
+            box-shadow: none;
+        }
+
+        /* Prompt output */
+        .prompt-output {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            min-height: 250px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .prompt-output::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .prompt-output::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        .prompt-output::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 250px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* Feature highlights */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+            animation: fadeIn 1s ease-out 0.9s both;
+        }
+
+        .feature-card {
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-primary);
+        }
+
+        .feature-card:nth-child(2) {
+            border-left-color: var(--accent-secondary);
+        }
+
+        .feature-card:nth-child(3) {
+            border-left-color: var(--accent-tertiary);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .feature-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            padding: 1rem 1.5rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+            font-weight: 700;
+            border-radius: 0;
+            box-shadow: 0 8px 32px rgba(0, 255, 135, 0.3);
+            transform: translateY(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .output-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <div class="container">
+        <header>
+            <div class="subtitle">AI-Powered Development Tool</div>
+            <h1>React Component<br>Prompt Generator</h1>
+        </header>
+
+        <div class="generator-grid">
+            <!-- Component Type Selection -->
+            <div class="card">
+                <div class="card-title">Component Type</div>
+                <div class="form-group">
+                    <label for="componentType">Select Component</label>
+                    <select id="componentType">
+                        <option value="">Choose a component...</option>
+                        <option value="login">Login Page</option>
+                        <option value="dashboard-sidebar">Dashboard with Sidebar</option>
+                        <option value="dashboard-navbar">Dashboard with Navbar</option>
+                        <option value="contact">Contact Form</option>
+                        <option value="landing">Landing Page</option>
+                        <option value="pricing">Pricing Boards</option>
+                        <option value="profile">User Profile</option>
+                        <option value="settings">Settings Page</option>
+                        <option value="table">Data Table</option>
+                        <option value="cards">Card Grid</option>
+                        <option value="timeline">Timeline Component</option>
+                        <option value="modal">Modal Dialog</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Component Features</label>
+                    <div class="checkbox-group" id="featureCheckboxes">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Framework Selection -->
+            <div class="card">
+                <div class="card-title">Framework Configuration</div>
+                <div class="form-group">
+                    <label for="framework">Frontend Framework</label>
+                    <select id="framework">
+                        <option value="bootstrap">Bootstrap</option>
+                        <option value="tailwind">Tailwind CSS</option>
+                        <option value="antd">Ant Design</option>
+                        <option value="mui">Material-UI</option>
+                        <option value="chakra">Chakra UI</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="version">Framework Version</label>
+                    <select id="version">
+                        <!-- Will be populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="validationLib">Validation Library</label>
+                    <select id="validationLib">
+                        <option value="none">None</option>
+                        <option value="formik">Formik + Yup</option>
+                        <option value="react-hook-form">React Hook Form + Zod</option>
+                        <option value="react-hook-form-yup">React Hook Form + Yup</option>
+                        <option value="custom">Custom Validation</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="customization">Additional Requirements</label>
+                    <input type="text" id="customization" placeholder="e.g., dark mode, responsive, animations...">
+                </div>
+            </div>
+
+            <!-- Documentation & Code Quality -->
+            <div class="card">
+                <div class="card-title">Documentation & Code Quality</div>
+                
+                <div class="form-group">
+                    <label>Documentation</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="jsdoc" value="jsdoc">
+                            <label for="jsdoc" class="checkbox-label">JSDoc Comments</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="readme" value="readme">
+                            <label for="readme" class="checkbox-label">README.md</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="inline-comments" value="inline-comments">
+                            <label for="inline-comments" class="checkbox-label">Inline Comments</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="usage-examples" value="usage-examples">
+                            <label for="usage-examples" class="checkbox-label">Usage Examples</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="storybook" value="storybook">
+                            <label for="storybook" class="checkbox-label">Storybook Stories</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="prop-types" value="prop-types">
+                            <label for="prop-types" class="checkbox-label">PropTypes/TypeScript</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Code Quality</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="typescript" value="typescript">
+                            <label for="typescript" class="checkbox-label">TypeScript</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="eslint" value="eslint">
+                            <label for="eslint" class="checkbox-label">ESLint Config</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tests" value="tests">
+                            <label for="tests" class="checkbox-label">Unit Tests</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="accessibility" value="accessibility">
+                            <label for="accessibility" class="checkbox-label">A11y Focus</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- State Management & Advanced Options -->
+            <div class="card">
+                <div class="card-title">Advanced Options</div>
+                
+                <div class="form-group">
+                    <label for="stateManagement">State Management</label>
+                    <select id="stateManagement">
+                        <option value="useState">useState (Local)</option>
+                        <option value="context">Context API</option>
+                        <option value="redux">Redux Toolkit</option>
+                        <option value="zustand">Zustand</option>
+                        <option value="recoil">Recoil</option>
+                        <option value="jotai">Jotai</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="apiIntegration">API Integration</label>
+                    <select id="apiIntegration">
+                        <option value="none">None</option>
+                        <option value="fetch">Fetch API</option>
+                        <option value="axios">Axios</option>
+                        <option value="react-query">React Query</option>
+                        <option value="swr">SWR</option>
+                        <option value="rtk-query">RTK Query</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Additional Features</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="error-boundary" value="error-boundary">
+                            <label for="error-boundary" class="checkbox-label">Error Boundaries</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="loading-states" value="loading-states">
+                            <label for="loading-states" class="checkbox-label">Loading States</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="animations" value="animations">
+                            <label for="animations" class="checkbox-label">Animations</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="lazy-loading" value="lazy-loading">
+                            <label for="lazy-loading" class="checkbox-label">Lazy Loading</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div class="output-section">
+            <div class="output-header">
+                <div class="output-title">Generated Prompt</div>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn" id="generateBtn">Generate Prompt</button>
+                    <button class="btn btn-secondary" id="copyBtn">Copy to Clipboard</button>
+                </div>
+            </div>
+            <div class="prompt-output" id="promptOutput">
+                <div class="empty-state">
+                    <div class="empty-state-icon">◊</div>
+                    <div>Select options above and click "Generate Prompt" to create your custom prompt</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Highlights -->
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Production Ready</div>
+                <div class="feature-description">Generates comprehensive prompts with validation libraries, state management, and API integration options</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <div class="feature-title">Documentation Control</div>
+                <div class="feature-description">Choose from JSDoc, README, inline comments, usage examples, and Storybook stories</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✅</div>
+                <div class="feature-title">Quality Assured</div>
+                <div class="feature-description">Options for TypeScript, ESLint configuration, unit tests, and accessibility compliance</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        // Component feature mappings
+        const componentFeatures = {
+            login: ['Form Validation', 'Remember Me', 'Forgot Password', 'Social Login', 'Two-Factor Auth'],
+            'dashboard-sidebar': ['Collapsible Sidebar', 'Multi-level Menu', 'Search Bar', 'User Dropdown', 'Notifications'],
+            'dashboard-navbar': ['User Profile', 'Notifications', 'Search', 'Quick Actions', 'Breadcrumbs'],
+            contact: ['Form Validation', 'File Upload', 'Map Integration', 'Success Message', 'Email Service'],
+            landing: ['Hero Section', 'Features Grid', 'Testimonials', 'CTA Buttons', 'Newsletter Signup'],
+            pricing: ['Monthly/Yearly Toggle', 'Feature Comparison', 'Highlighted Plan', 'FAQ Section', 'Trial Period'],
+            profile: ['Avatar Upload', 'Edit Mode', 'Social Links', 'Statistics', 'Activity Feed'],
+            settings: ['Tabs Navigation', 'Form Sections', 'Password Change', 'Preferences', 'Delete Account'],
+            table: ['Sorting', 'Filtering', 'Pagination', 'Row Selection', 'Export Data'],
+            cards: ['Grid Layout', 'Card Actions', 'Image Gallery', 'Load More', 'Filters'],
+            timeline: ['Chronological View', 'Icons', 'Alternating Layout', 'Date Headers', 'Interactive'],
+            modal: ['Close Button', 'Backdrop', 'Form Integration', 'Animations', 'Multiple Sizes']
+        };
+
+        // Framework versions
+        const frameworkVersions = {
+            bootstrap: ['5.3.x (Latest)', '5.2.x', '5.1.x', '4.6.x'],
+            tailwind: ['3.4.x (Latest)', '3.3.x', '3.2.x', '2.2.x'],
+            antd: ['5.x (Latest)', '4.x', '3.x'],
+            mui: ['5.x (Latest)', '4.x'],
+            chakra: ['2.x (Latest)', '1.x']
+        };
+
+        // DOM elements
+        const componentType = document.getElementById('componentType');
+        const framework = document.getElementById('framework');
+        const version = document.getElementById('version');
+        const validationLib = document.getElementById('validationLib');
+        const stateManagement = document.getElementById('stateManagement');
+        const apiIntegration = document.getElementById('apiIntegration');
+        const customization = document.getElementById('customization');
+        const featureCheckboxes = document.getElementById('featureCheckboxes');
+        const promptOutput = document.getElementById('promptOutput');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const toast = document.getElementById('toast');
+
+        // Initialize
+        updateVersions();
+
+        // Event listeners
+        componentType.addEventListener('change', updateFeatures);
+        framework.addEventListener('change', updateVersions);
+        generateBtn.addEventListener('click', generatePrompt);
+        copyBtn.addEventListener('click', copyToClipboard);
+
+        function updateFeatures() {
+            const selected = componentType.value;
+            featureCheckboxes.innerHTML = '';
+
+            if (selected && componentFeatures[selected]) {
+                componentFeatures[selected].forEach((feature, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'checkbox-item';
+                    div.innerHTML = `
+                        <input type="checkbox" id="feature-${index}" value="${feature}">
+                        <label for="feature-${index}" class="checkbox-label">${feature}</label>
+                    `;
+                    featureCheckboxes.appendChild(div);
+                });
+            }
+        }
+
+        function updateVersions() {
+            const selected = framework.value;
+            version.innerHTML = '';
+
+            if (frameworkVersions[selected]) {
+                frameworkVersions[selected].forEach(ver => {
+                    const option = document.createElement('option');
+                    option.value = ver;
+                    option.textContent = ver;
+                    version.appendChild(option);
+                });
+            }
+        }
+
+        function generatePrompt() {
+            const component = componentType.value;
+            const fw = framework.value;
+            const ver = version.value;
+            const validation = validationLib.value;
+            const stateMan = stateManagement.value;
+            const apiInt = apiIntegration.value;
+            const custom = customization.value;
+
+            if (!component) {
+                alert('Please select a component type');
+                return;
+            }
+
+            // Collect selected features
+            const selectedFeatures = [];
+            const checkboxes = featureCheckboxes.querySelectorAll('input[type="checkbox"]:checked');
+            checkboxes.forEach(cb => selectedFeatures.push(cb.value));
+
+            // Collect documentation options
+            const docOptions = [];
+            ['jsdoc', 'readme', 'inline-comments', 'usage-examples', 'storybook', 'prop-types'].forEach(id => {
+                const elem = document.getElementById(id);
+                if (elem && elem.checked) docOptions.push(elem.value);
+            });
+
+            // Collect code quality options
+            const qualityOptions = [];
+            ['typescript', 'eslint', 'tests', 'accessibility'].forEach(id => {
+                const elem = document.getElementById(id);
+                if (elem && elem.checked) qualityOptions.push(elem.value);
+            });
+
+            // Collect additional features
+            const advancedFeatures = [];
+            ['error-boundary', 'loading-states', 'animations', 'lazy-loading'].forEach(id => {
+                const elem = document.getElementById(id);
+                if (elem && elem.checked) advancedFeatures.push(elem.value);
+            });
+
+            // Generate prompt
+            let prompt = `Create a professional React ${getComponentName(component)} component using ${getFrameworkName(fw)} ${ver}.\n\n`;
+            
+            prompt += `Requirements:\n`;
+            prompt += `- Build a fully functional, production-ready ${getComponentName(component)}\n`;
+            prompt += `- Use ${getFrameworkName(fw)} ${ver} for styling and UI components\n`;
+            prompt += `- Implement responsive design for mobile, tablet, and desktop\n`;
+            prompt += `- Follow React best practices and use functional components with hooks\n`;
+
+            // Add TypeScript if selected
+            if (qualityOptions.includes('typescript')) {
+                prompt += `- Use TypeScript with proper type definitions and interfaces\n`;
+            }
+
+            // Add accessibility if selected
+            if (qualityOptions.includes('accessibility')) {
+                prompt += `- Implement comprehensive accessibility features (ARIA labels, keyboard navigation, screen reader support)\n`;
+            } else {
+                prompt += `- Add basic accessibility features (ARIA labels, keyboard navigation)\n`;
+            }
+
+            prompt += `\n`;
+
+            if (selectedFeatures.length > 0) {
+                prompt += `Features to include:\n`;
+                selectedFeatures.forEach(feature => {
+                    prompt += `- ${feature}\n`;
+                });
+                prompt += `\n`;
+            }
+
+            prompt += `${getComponentSpecificPrompt(component, fw)}\n\n`;
+
+            // Add validation library requirements
+            if (validation !== 'none') {
+                prompt += `Form Validation:\n`;
+                prompt += `- Use ${getValidationLibName(validation)} for form validation\n`;
+                prompt += `- Implement real-time field validation with error messages\n`;
+                prompt += `- Display inline error messages below input fields\n`;
+                prompt += `- Disable submit button until form is valid\n`;
+                prompt += `- Show success state after successful submission\n\n`;
+            }
+
+            // Add state management requirements
+            if (stateMan !== 'useState') {
+                prompt += `State Management:\n`;
+                prompt += `- Use ${getStateManagementName(stateMan)} for state management\n`;
+                prompt += `- Structure state properly with clear actions/selectors\n`;
+                prompt += `- Implement proper state updates and side effects\n\n`;
+            }
+
+            // Add API integration requirements
+            if (apiInt !== 'none') {
+                prompt += `API Integration:\n`;
+                prompt += `- Use ${getApiIntegrationName(apiInt)} for data fetching\n`;
+                prompt += `- Implement proper loading and error states\n`;
+                prompt += `- Add data caching and refetching capabilities\n`;
+                prompt += `- Handle network errors gracefully\n\n`;
+            }
+
+            // Add advanced features
+            if (advancedFeatures.length > 0) {
+                prompt += `Advanced Features:\n`;
+                advancedFeatures.forEach(feature => {
+                    prompt += `- ${getAdvancedFeatureName(feature)}\n`;
+                });
+                prompt += `\n`;
+            }
+
+            // Add documentation requirements
+            if (docOptions.length > 0) {
+                prompt += `Documentation:\n`;
+                docOptions.forEach(option => {
+                    prompt += `- ${getDocOptionName(option)}\n`;
+                });
+                prompt += `\n`;
+            }
+
+            // Add code quality requirements
+            if (qualityOptions.length > 0) {
+                prompt += `Code Quality:\n`;
+                qualityOptions.forEach(option => {
+                    if (option !== 'typescript' && option !== 'accessibility') { // Already handled above
+                        prompt += `- ${getQualityOptionName(option)}\n`;
+                    }
+                });
+                if (qualityOptions.some(opt => opt !== 'typescript' && opt !== 'accessibility')) {
+                    prompt += `\n`;
+                }
+            }
+
+            if (custom) {
+                prompt += `Additional requirements:\n`;
+                prompt += `- ${custom}\n\n`;
+            }
+
+            prompt += `Deliverables:\n`;
+            prompt += `- Complete React component code with all necessary imports and exports\n`;
+            prompt += `- Clean, maintainable, and well-documented code\n`;
+            prompt += `- Proper component structure and file organization\n`;
+            
+            if (docOptions.includes('usage-examples')) {
+                prompt += `- Comprehensive usage examples with different configurations\n`;
+            }
+            
+            if (docOptions.includes('readme')) {
+                prompt += `- Detailed README.md with installation and usage instructions\n`;
+            }
+
+            if (qualityOptions.includes('tests')) {
+                prompt += `- Unit tests with good coverage for critical functionality\n`;
+            }
+
+            prompt += `\nPlease provide the complete implementation with production-ready code.`;
+
+            promptOutput.textContent = prompt;
+        }
+
+        function getValidationLibName(lib) {
+            const names = {
+                'formik': 'Formik with Yup schema validation',
+                'react-hook-form': 'React Hook Form with Zod schema validation',
+                'react-hook-form-yup': 'React Hook Form with Yup schema validation',
+                'custom': 'custom validation logic'
+            };
+            return names[lib] || lib;
+        }
+
+        function getStateManagementName(state) {
+            const names = {
+                'useState': 'Local State (useState)',
+                'context': 'React Context API',
+                'redux': 'Redux Toolkit',
+                'zustand': 'Zustand',
+                'recoil': 'Recoil',
+                'jotai': 'Jotai'
+            };
+            return names[state] || state;
+        }
+
+        function getApiIntegrationName(api) {
+            const names = {
+                'fetch': 'Fetch API',
+                'axios': 'Axios',
+                'react-query': 'React Query (TanStack Query)',
+                'swr': 'SWR',
+                'rtk-query': 'RTK Query'
+            };
+            return names[api] || api;
+        }
+
+        function getAdvancedFeatureName(feature) {
+            const names = {
+                'error-boundary': 'Implement Error Boundaries for graceful error handling',
+                'loading-states': 'Add skeleton loaders and loading states',
+                'animations': 'Include smooth animations and transitions (Framer Motion or CSS)',
+                'lazy-loading': 'Implement lazy loading and code splitting'
+            };
+            return names[feature] || feature;
+        }
+
+        function getDocOptionName(option) {
+            const names = {
+                'jsdoc': 'Include JSDoc comments for all functions and components',
+                'readme': 'Create comprehensive README.md with setup and usage instructions',
+                'inline-comments': 'Add inline comments explaining complex logic',
+                'usage-examples': 'Provide multiple usage examples with different props',
+                'storybook': 'Include Storybook stories for component variants',
+                'prop-types': 'Add PropTypes or TypeScript interfaces for all props'
+            };
+            return names[option] || option;
+        }
+
+        function getQualityOptionName(option) {
+            const names = {
+                'eslint': 'Provide ESLint configuration for code quality',
+                'tests': 'Write unit tests using React Testing Library and Jest'
+            };
+            return names[option] || option;
+        }
+
+        function getComponentName(type) {
+            const names = {
+                'login': 'Login Page',
+                'dashboard-sidebar': 'Dashboard with Sidebar',
+                'dashboard-navbar': 'Dashboard with Navbar',
+                'contact': 'Contact Form',
+                'landing': 'Landing Page',
+                'pricing': 'Pricing Boards',
+                'profile': 'User Profile Page',
+                'settings': 'Settings Page',
+                'table': 'Data Table',
+                'cards': 'Card Grid',
+                'timeline': 'Timeline Component',
+                'modal': 'Modal Dialog'
+            };
+            return names[type] || type;
+        }
+
+        function getFrameworkName(fw) {
+            const names = {
+                'bootstrap': 'Bootstrap',
+                'tailwind': 'Tailwind CSS',
+                'antd': 'Ant Design',
+                'mui': 'Material-UI',
+                'chakra': 'Chakra UI'
+            };
+            return names[fw] || fw;
+        }
+
+        function getComponentSpecificPrompt(component, fw) {
+            const prompts = {
+                'login': `The login page should include:\n- Email/username and password input fields\n- Form validation with error messages\n- Login button with loading state\n- Links for "Forgot Password" and "Sign Up"\n- Optional social login buttons (Google, GitHub, etc.)\n- Secure password input with show/hide toggle`,
+                
+                'dashboard-sidebar': `The dashboard should include:\n- A collapsible sidebar navigation menu\n- Main content area with header\n- Responsive design (sidebar collapses on mobile)\n- Active menu item highlighting\n- User profile section in sidebar\n- Sample widgets/cards in the main area`,
+                
+                'dashboard-navbar': `The dashboard should include:\n- Top navigation bar with logo and menu items\n- User profile dropdown with avatar\n- Notifications dropdown with badge\n- Search functionality\n- Responsive hamburger menu for mobile\n- Main content area with sample data`,
+                
+                'contact': `The contact form should include:\n- Name, email, subject, and message fields\n- Form validation for all fields\n- Submit button with loading state\n- Success/error message display\n- Optional phone number and company fields\n- Character counter for message field`,
+                
+                'landing': `The landing page should include:\n- Eye-catching hero section with headline and CTA\n- Features section with icons and descriptions\n- Social proof (testimonials or client logos)\n- Call-to-action sections\n- Footer with links and social media icons\n- Smooth scrolling and animations`,
+                
+                'pricing': `The pricing component should include:\n- At least 3 pricing tiers (Basic, Pro, Enterprise)\n- Monthly/Yearly toggle for pricing\n- Feature list for each plan\n- Highlighted "popular" or "recommended" plan\n- CTA buttons for each tier\n- Responsive card layout`,
+                
+                'profile': `The profile page should include:\n- User avatar with upload functionality\n- Basic information (name, email, bio)\n- Editable fields with save/cancel buttons\n- Statistics or activity summary\n- Social media links\n- Account settings section`,
+                
+                'settings': `The settings page should include:\n- Tabbed or sectioned layout\n- Profile settings (name, email, avatar)\n- Account preferences\n- Password change form\n- Notification settings\n- Privacy and security options`,
+                
+                'table': `The data table should include:\n- Sortable columns\n- Search/filter functionality\n- Pagination controls\n- Row selection with checkboxes\n- Action buttons (view, edit, delete)\n- Responsive design for mobile`,
+                
+                'cards': `The card grid should include:\n- Responsive grid layout\n- Card components with image, title, description\n- Hover effects and transitions\n- Action buttons or links\n- Optional filtering/sorting\n- Load more or pagination`,
+                
+                'timeline': `The timeline should include:\n- Chronological event display\n- Event icons and timestamps\n- Expandable event details\n- Alternating left/right layout (desktop)\n- Responsive vertical layout (mobile)\n- Visual connectors between events`,
+                
+                'modal': `The modal should include:\n- Overlay/backdrop with click-to-close\n- Close button (X icon)\n- Header, body, and footer sections\n- Smooth open/close animations\n- Form integration capability\n- Multiple size variants (small, medium, large)`
+            };
+            
+            return prompts[component] || '';
+        }
+
+        function copyToClipboard() {
+            const text = promptOutput.textContent;
+            
+            if (!text || text.includes('Select options above')) {
+                alert('Please generate a prompt first');
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy to clipboard');
+            });
+        }
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

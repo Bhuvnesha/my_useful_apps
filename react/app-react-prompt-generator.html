@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React App Prompt Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-badge {
+            background: #667eea;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-weight: 600;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .option-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .option-card input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .option-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.05em;
+        }
+
+        .option-description {
+            font-size: 0.85em;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .checkbox-item:hover {
+            background: #e9ecef;
+            transform: translateX(2px);
+        }
+
+        .checkbox-item.checked {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-color: #667eea;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .toggle-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .toggle-icon {
+            font-size: 2em;
+        }
+
+        .toggle-text h3 {
+            margin-bottom: 5px;
+        }
+
+        .toggle-text p {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255,255,255,0.3);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: rgba(255,255,255,0.5);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .state-management-section {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .state-management-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .state-management-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .state-option-card {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .state-option-card:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .state-option-card.selected {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .state-option-card input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .state-option-label {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .state-option-description {
+            font-size: 0.9em;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+
+        .state-option-features {
+            margin-top: 10px;
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .state-option-features li {
+            margin-left: 20px;
+            margin-top: 4px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            font-weight: 600;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .output-section {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .output-title {
+            color: #4ec9b0;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .copy-btn {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover {
+            background: #005a9e;
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+        }
+
+        #promptOutput {
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+            background: #252526;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .version-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .version-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .recommended-badge {
+            background: #4caf50;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .option-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .toggle-section, .state-management-section {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .state-management-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚛️ React App Prompt Generator</h1>
+            <p>Generate detailed prompts for building React applications with various frameworks and features</p>
+        </div>
+
+        <div class="content">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">15</div>
+                    <div class="stat-label">App Types</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Frameworks</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">18</div>
+                    <div class="stat-label">UI Modules</div>
+                </div>
+            </div>
+
+            <!-- App Type Selection -->
+            <div class="section">
+                <h2 class="section-title">
+                    Select App Type
+                    <span class="section-badge">15 OPTIONS</span>
+                </h2>
+                <div class="option-grid" id="appTypeOptions">
+                    <!-- Management Systems -->
+                    <div class="option-card" onclick="selectOption('appType', 'blog')">
+                        <input type="radio" name="appType" value="blog" id="blog">
+                        <div class="option-label">📝 Blog Management</div>
+                        <div class="option-description">Create, edit, and manage blog posts with categories and tags</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'task')">
+                        <input type="radio" name="appType" value="task" id="task">
+                        <div class="option-label">✅ Task Management</div>
+                        <div class="option-description">Todo lists, kanban boards, and project tracking</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'library')">
+                        <input type="radio" name="appType" value="library" id="library">
+                        <div class="option-label">📚 Library Management</div>
+                        <div class="option-description">Manage books, authors, and borrowing records</div>
+                    </div>
+                    
+                    <!-- E-commerce -->
+                    <div class="option-card" onclick="selectOption('appType', 'ecommerce')">
+                        <input type="radio" name="appType" value="ecommerce" id="ecommerce">
+                        <div class="option-label">🛒 E-Commerce Store</div>
+                        <div class="option-description">Product catalog, cart, checkout, and order management</div>
+                    </div>
+                    
+                    <!-- CRM & Business -->
+                    <div class="option-card" onclick="selectOption('appType', 'crm')">
+                        <input type="radio" name="appType" value="crm" id="crm">
+                        <div class="option-label">👔 CRM System</div>
+                        <div class="option-description">Customer relationship management with leads and contacts</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'inventory')">
+                        <input type="radio" name="appType" value="inventory" id="inventory">
+                        <div class="option-label">📦 Inventory Management</div>
+                        <div class="option-description">Stock tracking, suppliers, and warehouse management</div>
+                    </div>
+                    
+                    <!-- HR & Learning -->
+                    <div class="option-card" onclick="selectOption('appType', 'hr')">
+                        <input type="radio" name="appType" value="hr" id="hr">
+                        <div class="option-label">👥 HR Management</div>
+                        <div class="option-description">Employee records, attendance, leave, and payroll</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'lms')">
+                        <input type="radio" name="appType" value="lms" id="lms">
+                        <div class="option-label">🎓 Learning Management</div>
+                        <div class="option-description">Online courses, quizzes, progress tracking, and certificates</div>
+                    </div>
+                    
+                    <!-- Healthcare & Booking -->
+                    <div class="option-card" onclick="selectOption('appType', 'hospital')">
+                        <input type="radio" name="appType" value="hospital" id="hospital">
+                        <div class="option-label">🏥 Hospital Management</div>
+                        <div class="option-description">Patient records, appointments, doctors, and billing</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'booking')">
+                        <input type="radio" name="appType" value="booking" id="booking">
+                        <div class="option-label">📅 Booking System</div>
+                        <div class="option-description">Appointment scheduling, calendar, and reservations</div>
+                    </div>
+                    
+                    <!-- Social & Community -->
+                    <div class="option-card" onclick="selectOption('appType', 'social')">
+                        <input type="radio" name="appType" value="social" id="social">
+                        <div class="option-label">💬 Social Media Platform</div>
+                        <div class="option-description">Posts, likes, comments, followers, and messaging</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'forum')">
+                        <input type="radio" name="appType" value="forum" id="forum">
+                        <div class="option-label">💭 Forum/Community</div>
+                        <div class="option-description">Discussion threads, topics, replies, and moderation</div>
+                    </div>
+                    
+                    <!-- Finance & Analytics -->
+                    <div class="option-card" onclick="selectOption('appType', 'expense')">
+                        <input type="radio" name="appType" value="expense" id="expense">
+                        <div class="option-label">💰 Expense Tracker</div>
+                        <div class="option-description">Income/expense tracking, budgets, and financial reports</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'analytics')">
+                        <input type="radio" name="appType" value="analytics" id="analytics">
+                        <div class="option-label">📊 Analytics Dashboard</div>
+                        <div class="option-description">Data visualization, metrics, charts, and KPI tracking</div>
+                    </div>
+                    
+                    <!-- Authentication -->
+                    <div class="option-card" onclick="selectOption('appType', 'auth-single')">
+                        <input type="radio" name="appType" value="auth-single" id="auth-single">
+                        <div class="option-label">🔐 Single User Auth</div>
+                        <div class="option-description">Login/register system for individual users</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('appType', 'auth-multi')">
+                        <input type="radio" name="appType" value="auth-multi" id="auth-multi">
+                        <div class="option-label">👥 Multi-User Auth</div>
+                        <div class="option-description">Role-based authentication with admin panel</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- State Management Selection -->
+            <div class="state-management-section">
+                <div class="state-management-title">
+                    🔄 State Management Strategy
+                </div>
+                <p style="opacity: 0.9; margin-bottom: 10px;">Choose how your application will handle state management</p>
+                <div class="state-management-options">
+                    <div class="state-option-card" onclick="selectStateManagement('redux')">
+                        <input type="radio" name="stateManagement" value="redux" id="redux">
+                        <div class="state-option-label">
+                            🏪 Redux / Redux Toolkit
+                            <span class="recommended-badge">SCALABLE</span>
+                        </div>
+                        <div class="state-option-description">
+                            Centralized state management with Redux Toolkit for complex applications
+                        </div>
+                        <ul class="state-option-features">
+                            <li>Global store with slices</li>
+                            <li>Redux DevTools integration</li>
+                            <li>Best for large-scale apps</li>
+                        </ul>
+                    </div>
+
+                    <div class="state-option-card" onclick="selectStateManagement('context')">
+                        <input type="radio" name="stateManagement" value="context" id="context">
+                        <div class="state-option-label">
+                            🎯 Context API
+                            <span class="recommended-badge">RECOMMENDED</span>
+                        </div>
+                        <div class="state-option-description">
+                            Built-in React Context for medium complexity applications
+                        </div>
+                        <ul class="state-option-features">
+                            <li>React's native solution</li>
+                            <li>No external dependencies</li>
+                            <li>Great for most apps</li>
+                        </ul>
+                    </div>
+
+                    <div class="state-option-card" onclick="selectStateManagement('props')">
+                        <input type="radio" name="stateManagement" value="props" id="props">
+                        <div class="state-option-label">
+                            📦 Props & Local State
+                        </div>
+                        <div class="state-option-description">
+                            Simple prop drilling with component-level useState
+                        </div>
+                        <ul class="state-option-features">
+                            <li>Minimal setup</li>
+                            <li>Easy to understand</li>
+                            <li>Best for simple apps</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Frontend Framework -->
+            <div class="section">
+                <h2 class="section-title">Choose Frontend Framework</h2>
+                <div class="option-grid" id="frameworkOptions">
+                    <div class="option-card" onclick="selectOption('framework', 'bootstrap')">
+                        <input type="radio" name="framework" value="bootstrap" id="bootstrap">
+                        <div class="option-label">🅱️ Bootstrap</div>
+                        <div class="option-description">Popular CSS framework with pre-built components</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('framework', 'tailwind')">
+                        <input type="radio" name="framework" value="tailwind" id="tailwind">
+                        <div class="option-label">🎨 Tailwind CSS</div>
+                        <div class="option-description">Utility-first CSS framework for custom designs</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('framework', 'antd')">
+                        <input type="radio" name="framework" value="antd" id="antd">
+                        <div class="option-label">🐜 Ant Design</div>
+                        <div class="option-description">Enterprise-level React UI component library</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Framework Version -->
+            <div class="section">
+                <h2 class="section-title">Select Framework Version</h2>
+                <select class="version-select" id="frameworkVersion">
+                    <option value="">Select a framework first...</option>
+                </select>
+            </div>
+
+            <!-- UI Components/Modules -->
+            <div class="section">
+                <h2 class="section-title">
+                    Include UI Components & Modules
+                    <span class="section-badge">18 OPTIONS</span>
+                </h2>
+                <div class="checkbox-group">
+                    <!-- Navigation -->
+                    <div class="checkbox-item" onclick="toggleCheckbox('sidebar')">
+                        <input type="checkbox" id="sidebar" value="sidebar">
+                        <label for="sidebar">📁 Sidebar Navigation</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('navbar')">
+                        <input type="checkbox" id="navbar" value="navbar">
+                        <label for="navbar">🔝 Top Navigation Bar</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('breadcrumbs')">
+                        <input type="checkbox" id="breadcrumbs" value="breadcrumbs">
+                        <label for="breadcrumbs">🍞 Breadcrumbs</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('footer')">
+                        <input type="checkbox" id="footer" value="footer">
+                        <label for="footer">⬇️ Footer</label>
+                    </div>
+                    
+                    <!-- Core Pages -->
+                    <div class="checkbox-item" onclick="toggleCheckbox('dashboard')">
+                        <input type="checkbox" id="dashboard" value="dashboard">
+                        <label for="dashboard">📊 Dashboard</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('landing')">
+                        <input type="checkbox" id="landing" value="landing">
+                        <label for="landing">🚀 Landing Page</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('profile')">
+                        <input type="checkbox" id="profile" value="profile">
+                        <label for="profile">👤 User Profile Page</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('settings')">
+                        <input type="checkbox" id="settings" value="settings">
+                        <label for="settings">⚙️ Settings Page</label>
+                    </div>
+                    
+                    <!-- Forms & Input -->
+                    <div class="checkbox-item" onclick="toggleCheckbox('contact')">
+                        <input type="checkbox" id="contact" value="contact">
+                        <label for="contact">📧 Contact Form</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('search')">
+                        <input type="checkbox" id="search" value="search">
+                        <label for="search">🔍 Search Functionality</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('filters')">
+                        <input type="checkbox" id="filters" value="filters">
+                        <label for="filters">🎛️ Filters & Sorting</label>
+                    </div>
+                    
+                    <!-- Data Display -->
+                    <div class="checkbox-item" onclick="toggleCheckbox('tables')">
+                        <input type="checkbox" id="tables" value="tables">
+                        <label for="tables">📋 Data Tables</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('charts')">
+                        <input type="checkbox" id="charts" value="charts">
+                        <label for="charts">📈 Charts & Graphs</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('cards')">
+                        <input type="checkbox" id="cards" value="cards">
+                        <label for="cards">🎴 Card Components</label>
+                    </div>
+                    
+                    <!-- Interactive -->
+                    <div class="checkbox-item" onclick="toggleCheckbox('modals')">
+                        <input type="checkbox" id="modals" value="modals">
+                        <label for="modals">🪟 Modals/Dialogs</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('notifications')">
+                        <input type="checkbox" id="notifications" value="notifications">
+                        <label for="notifications">🔔 Notifications/Alerts</label>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleCheckbox('pagination')">
+                        <input type="checkbox" id="pagination" value="pagination">
+                        <label for="pagination">📄 Pagination</label>
+                    </div>
+                    
+                    <!-- Marketing -->
+                    <div class="checkbox-item" onclick="toggleCheckbox('pricing')">
+                        <input type="checkbox" id="pricing" value="pricing">
+                        <label for="pricing">💰 Pricing Boards</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documentation Toggle -->
+            <div class="toggle-section">
+                <div class="toggle-left">
+                    <div class="toggle-icon">📚</div>
+                    <div class="toggle-text">
+                        <h3>Include Documentation</h3>
+                        <p>Add setup instructions, code comments, and usage guide</p>
+                    </div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="includeDocumentation">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <button class="generate-btn" onclick="generatePrompt()">
+                ✨ Generate Prompt
+            </button>
+
+            <div class="output-section" id="outputSection" style="display: none;">
+                <div class="output-header">
+                    <div class="output-title">📋 Generated Prompt</div>
+                    <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">Copy to Clipboard</button>
+                </div>
+                <div id="promptOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const versions = {
+            bootstrap: ['5.3.x (Latest)', '5.2.x', '5.1.x', '4.6.x'],
+            tailwind: ['3.4.x (Latest)', '3.3.x', '3.2.x', '2.2.x'],
+            antd: ['5.x (Latest)', '4.24.x', '4.23.x', '4.20.x']
+        };
+
+        const appTemplates = {
+            blog: {
+                name: 'Blog Management System',
+                features: ['CRUD operations for blog posts', 'Rich text editor integration', 'Category and tag management', 'Image upload functionality', 'Search and filter posts', 'Post preview and publish workflow', 'Comments section', 'Author management', 'Draft/Published status']
+            },
+            task: {
+                name: 'Task Management System',
+                features: ['Create, update, delete tasks', 'Task status tracking (Todo, In Progress, Done)', 'Priority levels (High, Medium, Low)', 'Due date and reminders', 'Task categories/projects', 'Drag-and-drop kanban board', 'Task assignment and collaboration', 'Progress tracking and statistics']
+            },
+            library: {
+                name: 'Library Management System',
+                features: ['Book inventory management', 'Add/edit/delete books with details (title, author, ISBN, etc.)', 'Book borrowing and return system', 'User membership management', 'Due date tracking and overdue alerts', 'Search books by title, author, genre', 'Book availability status', 'Reports and analytics']
+            },
+            ecommerce: {
+                name: 'E-Commerce Store',
+                features: ['Product catalog with categories', 'Product details page with images and variants', 'Shopping cart functionality', 'Checkout process with order summary', 'Order history and tracking', 'Product search and filters', 'Wishlist functionality', 'User reviews and ratings', 'Payment integration ready']
+            },
+            crm: {
+                name: 'CRM (Customer Relationship Management) System',
+                features: ['Customer/lead management', 'Contact information and history', 'Sales pipeline and deal tracking', 'Activity logging and notes', 'Task and follow-up reminders', 'Email integration', 'Reports and analytics', 'Customer segmentation', 'Interaction timeline']
+            },
+            inventory: {
+                name: 'Inventory Management System',
+                features: ['Product/item tracking', 'Stock level monitoring', 'Low stock alerts', 'Supplier management', 'Purchase orders', 'Stock in/out transactions', 'Warehouse/location management', 'Barcode/SKU support', 'Inventory reports and analytics']
+            },
+            hr: {
+                name: 'HR Management System',
+                features: ['Employee database management', 'Attendance tracking', 'Leave management (request, approve, history)', 'Payroll processing', 'Performance reviews', 'Department and role management', 'Employee onboarding/offboarding', 'Document management', 'HR reports and analytics']
+            },
+            lms: {
+                name: 'Learning Management System (LMS)',
+                features: ['Course creation and management', 'Lesson/module organization', 'Video/document content upload', 'Quizzes and assessments', 'Progress tracking', 'Certificate generation', 'Student enrollment', 'Instructor dashboard', 'Discussion forums', 'Grades and performance reports']
+            },
+            hospital: {
+                name: 'Hospital Management System',
+                features: ['Patient registration and records', 'Appointment scheduling', 'Doctor management', 'Department organization', 'Medical history tracking', 'Prescription management', 'Billing and invoicing', 'Lab test results', 'Bed/room allocation', 'Emergency contact information']
+            },
+            booking: {
+                name: 'Booking/Appointment System',
+                features: ['Calendar view for availability', 'Appointment scheduling', 'Service/resource selection', 'Time slot management', 'Booking confirmation', 'Cancellation and rescheduling', 'Email/SMS notifications', 'Customer information storage', 'Booking history', 'Availability rules and constraints']
+            },
+            social: {
+                name: 'Social Media Platform',
+                features: ['User profiles with bio and avatar', 'Create/edit/delete posts', 'Like and comment functionality', 'Follow/unfollow users', 'News feed with posts', 'Direct messaging', 'Notifications for interactions', 'Image/video uploads', 'Hashtags and mentions', 'Privacy settings']
+            },
+            forum: {
+                name: 'Forum/Community Platform',
+                features: ['Topic/thread creation', 'Categories and subcategories', 'Reply and nested comments', 'Upvote/downvote system', 'User reputation points', 'Moderation tools', 'Search topics and posts', 'User profiles and activity', 'Pinned and locked threads', 'Rich text editor for posts']
+            },
+            expense: {
+                name: 'Expense Tracker',
+                features: ['Add income and expenses', 'Category management', 'Budget setting and tracking', 'Transaction history', 'Date-wise filtering', 'Monthly/yearly reports', 'Visual charts for spending analysis', 'Recurring transactions', 'Export data (CSV/PDF)', 'Multiple account support']
+            },
+            analytics: {
+                name: 'Analytics Dashboard',
+                features: ['KPI cards with metrics', 'Interactive charts (line, bar, pie, area)', 'Real-time data updates', 'Date range filtering', 'Multiple data sources', 'Comparison views', 'Export reports', 'Custom widget layout', 'Drill-down capabilities', 'Responsive data tables']
+            },
+            'auth-single': {
+                name: 'Single User Authentication System',
+                features: ['User registration with validation', 'Login/logout functionality', 'JWT token-based authentication', 'Password encryption and security', 'Forgot password and reset flow', 'Email verification', 'Protected routes and private pages', 'User profile management', 'Session management']
+            },
+            'auth-multi': {
+                name: 'Multi-User Authentication System with Roles',
+                features: ['Role-based access control (Admin, User, Guest)', 'User management dashboard (Admin only)', 'Registration with role assignment', 'Login/logout with role detection', 'Permission-based route protection', 'Admin panel for user CRUD operations', 'Activity logs and user analytics', 'Profile customization per user', 'Role-specific dashboards']
+            }
+        };
+
+        const stateManagementDetails = {
+            redux: {
+                name: 'Redux / Redux Toolkit',
+                description: 'Implement centralized state management using Redux Toolkit',
+                requirements: [
+                    'Install and configure Redux Toolkit (@reduxjs/toolkit and react-redux)',
+                    'Create a Redux store with properly organized slices',
+                    'Implement actions and reducers for all major features',
+                    'Use Redux DevTools for debugging',
+                    'Follow Redux best practices (immutable updates, normalized state)',
+                    'Use createSlice and createAsyncThunk for async operations',
+                    'Implement proper TypeScript types (if using TypeScript)',
+                    'Use useSelector and useDispatch hooks in components'
+                ],
+                ideal: 'large-scale applications with complex state interactions'
+            },
+            context: {
+                name: 'React Context API',
+                description: 'Use React\'s built-in Context API for state management',
+                requirements: [
+                    'Create context providers for different features/domains',
+                    'Implement custom hooks (e.g., useAuth, useTheme) to access context',
+                    'Use useContext and useReducer for complex state logic',
+                    'Organize contexts logically (separate auth, theme, user data, etc.)',
+                    'Avoid prop drilling by strategically placing providers',
+                    'Implement proper memoization to prevent unnecessary re-renders',
+                    'Keep context values immutable and use callbacks for updates'
+                ],
+                ideal: 'medium-complexity applications without excessive global state'
+            },
+            props: {
+                name: 'Props & Local State',
+                description: 'Use component-level state and prop drilling',
+                requirements: [
+                    'Use useState hook for component-level state management',
+                    'Pass data between components using props',
+                    'Implement callback functions for child-to-parent communication',
+                    'Keep state as close as possible to where it\'s needed',
+                    'Use useEffect for side effects and data fetching',
+                    'Implement proper component composition',
+                    'Lift state up when multiple components need shared data'
+                ],
+                ideal: 'simple applications with minimal cross-component state sharing'
+            }
+        };
+
+        const moduleDescriptions = {
+            sidebar: 'collapsible sidebar navigation with menu items, icons, active state highlighting, and sub-menus',
+            navbar: 'responsive top navigation bar with logo, menu items, user profile dropdown, notifications, and mobile hamburger menu',
+            breadcrumbs: 'breadcrumb navigation showing current page hierarchy and location',
+            footer: 'footer section with links, social media icons, copyright, and contact information',
+            dashboard: 'comprehensive dashboard with statistics cards, charts, recent activity, and data visualization',
+            landing: 'modern landing page with hero section, features showcase, testimonials, CTA buttons, and benefits',
+            profile: 'user profile page with editable information, avatar upload, activity history, and account settings',
+            settings: 'settings page with tabs for account preferences, notifications, privacy, and security options',
+            contact: 'contact form with validation (name, email, subject, message), form submission handling, and success/error states',
+            search: 'search bar with autocomplete, real-time results, and advanced search options',
+            filters: 'filter panel with checkboxes, dropdowns, date ranges, and sorting options',
+            tables: 'responsive data tables with sorting, row selection, actions column, and pagination',
+            charts: 'interactive charts using libraries like Chart.js or Recharts (line, bar, pie, area charts)',
+            cards: 'reusable card components for displaying content with images, titles, descriptions, and actions',
+            modals: 'modal dialogs for confirmations, forms, and detailed views with overlay and close functionality',
+            notifications: 'toast notifications and alert banners for success, error, warning, and info messages',
+            pagination: 'pagination component with page numbers, previous/next buttons, and items per page selector',
+            pricing: 'pricing cards/boards with different tiers, feature comparisons, highlighted recommended plan, and purchase buttons'
+        };
+
+        function selectOption(type, value) {
+            const cards = document.querySelectorAll(`#${type}Options .option-card`);
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            const selectedCard = event.currentTarget;
+            selectedCard.classList.add('selected');
+            
+            const radio = document.getElementById(value);
+            radio.checked = true;
+
+            if (type === 'framework') {
+                updateVersionDropdown(value);
+            }
+        }
+
+        function selectStateManagement(value) {
+            const cards = document.querySelectorAll('.state-option-card');
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            const selectedCard = event.currentTarget;
+            selectedCard.classList.add('selected');
+            
+            const radio = document.getElementById(value);
+            radio.checked = true;
+        }
+
+        function toggleCheckbox(id) {
+            const checkbox = document.getElementById(id);
+            checkbox.checked = !checkbox.checked;
+            
+            const checkboxItem = checkbox.closest('.checkbox-item');
+            if (checkbox.checked) {
+                checkboxItem.classList.add('checked');
+            } else {
+                checkboxItem.classList.remove('checked');
+            }
+        }
+
+        function updateVersionDropdown(framework) {
+            const versionSelect = document.getElementById('frameworkVersion');
+            versionSelect.innerHTML = '';
+            
+            if (framework && versions[framework]) {
+                versions[framework].forEach(version => {
+                    const option = document.createElement('option');
+                    option.value = version;
+                    option.textContent = version;
+                    versionSelect.appendChild(option);
+                });
+                versionSelect.selectedIndex = 0;
+            } else {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Select a framework first...';
+                versionSelect.appendChild(option);
+            }
+        }
+
+        function generatePrompt() {
+            const appType = document.querySelector('input[name="appType"]:checked');
+            const framework = document.querySelector('input[name="framework"]:checked');
+            const version = document.getElementById('frameworkVersion').value;
+            const stateManagement = document.querySelector('input[name="stateManagement"]:checked');
+            const includeDocumentation = document.getElementById('includeDocumentation').checked;
+            
+            if (!appType || !framework || !version) {
+                alert('Please select app type, framework, and version before generating!');
+                return;
+            }
+
+            if (!stateManagement) {
+                alert('Please select a state management strategy!');
+                return;
+            }
+
+            const selectedModules = Array.from(document.querySelectorAll('.checkbox-item input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+
+            const template = appTemplates[appType.value];
+            const stateDetails = stateManagementDetails[stateManagement.value];
+            const frameworkName = framework.value === 'bootstrap' ? 'Bootstrap' : 
+                                 framework.value === 'tailwind' ? 'Tailwind CSS' : 'Ant Design';
+
+            let prompt = `Create a fully functional React ${template.name} with the following specifications:\n\n`;
+            
+            prompt += `FRAMEWORK & STYLING:\n`;
+            prompt += `- Use ${frameworkName} version ${version} for all UI components and styling\n`;
+            prompt += `- Implement responsive design that works on desktop, tablet, and mobile devices\n`;
+            prompt += `- Follow ${frameworkName} best practices and design guidelines\n`;
+            prompt += `- Use consistent color scheme and professional UI/UX design\n\n`;
+
+            prompt += `STATE MANAGEMENT:\n`;
+            prompt += `- Strategy: ${stateDetails.name}\n`;
+            prompt += `- ${stateDetails.description}\n`;
+            prompt += `- This approach is ideal for ${stateDetails.ideal}\n\n`;
+            prompt += `Implementation Requirements:\n`;
+            stateDetails.requirements.forEach(req => {
+                prompt += `  * ${req}\n`;
+            });
+            prompt += `\n`;
+
+            prompt += `CORE FEATURES:\n`;
+            template.features.forEach(feature => {
+                prompt += `- ${feature}\n`;
+            });
+            prompt += `\n`;
+
+            if (selectedModules.length > 0) {
+                prompt += `UI COMPONENTS & MODULES TO INCLUDE:\n`;
+                selectedModules.forEach(module => {
+                    prompt += `- ${module.charAt(0).toUpperCase() + module.slice(1)}: ${moduleDescriptions[module]}\n`;
+                });
+                prompt += `\n`;
+            }
+
+            prompt += `TECHNICAL REQUIREMENTS:\n`;
+            prompt += `- Use React functional components with hooks (useState, useEffect, useContext, etc.)\n`;
+            if (stateManagement.value === 'redux') {
+                prompt += `- Implement Redux Toolkit with proper store configuration and slices\n`;
+            } else if (stateManagement.value === 'context') {
+                prompt += `- Create well-organized Context providers with custom hooks\n`;
+            } else {
+                prompt += `- Manage state efficiently using component-level useState and props\n`;
+            }
+            prompt += `- Use React Router v6 for navigation and routing\n`;
+            prompt += `- Add comprehensive form validation and error handling\n`;
+            prompt += `- Include loading states, error boundaries, and user feedback\n`;
+            prompt += `- Implement proper data fetching patterns\n`;
+            prompt += `- Write clean, maintainable, and well-organized code\n`;
+            prompt += `- Use modern ES6+ JavaScript syntax (arrow functions, destructuring, spread operator)\n`;
+            prompt += `- Follow React best practices and coding standards\n\n`;
+
+            prompt += `DESIGN GUIDELINES:\n`;
+            prompt += `- Create an intuitive and user-friendly interface\n`;
+            prompt += `- Use consistent typography, spacing, and color palette\n`;
+            prompt += `- Implement smooth transitions and micro-animations\n`;
+            prompt += `- Ensure accessibility (ARIA labels, keyboard navigation, semantic HTML)\n`;
+            prompt += `- Add proper hover states and interactive feedback\n`;
+            prompt += `- Make the UI visually appealing and modern\n`;
+            prompt += `- Optimize for performance and fast loading times\n\n`;
+
+            if (includeDocumentation) {
+                prompt += `DOCUMENTATION REQUIREMENTS:\n`;
+                prompt += `- Include a comprehensive README.md file with:\n`;
+                prompt += `  * Project overview and features\n`;
+                prompt += `  * Installation instructions (dependencies and setup)\n`;
+                prompt += `  * How to run the application\n`;
+                prompt += `  * Folder structure explanation\n`;
+                prompt += `  * State management architecture explanation\n`;
+                prompt += `  * Key components and their purposes\n`;
+                prompt += `  * Technologies and libraries used\n`;
+                prompt += `- Add inline code comments explaining complex logic\n`;
+                prompt += `- Document all component props and their types\n`;
+                prompt += `- Include usage examples for key components\n`;
+                prompt += `- Add troubleshooting section for common issues\n\n`;
+            }
+
+            prompt += `DELIVERABLE:\n`;
+            prompt += `Provide complete, production-ready code that can be run immediately. Include all necessary components, utilities, and styling. Ensure the ${stateDetails.name} implementation is clean and follows best practices. Make it visually appealing, fully functional, and professional-grade.${includeDocumentation ? ' Include comprehensive documentation as specified above.' : ''}`;
+
+            document.getElementById('promptOutput').textContent = prompt;
+            document.getElementById('outputSection').style.display = 'block';
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyPrompt() {
+            const promptText = document.getElementById('promptOutput').textContent;
+            const copyBtn = document.getElementById('copyBtn');
+            
+            navigator.clipboard.writeText(promptText).then(() => {
+                copyBtn.textContent = '✓ Copied!';
+                copyBtn.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy to Clipboard';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Initialize checkbox states visually
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.checkbox-item input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const checkboxItem = this.closest('.checkbox-item');
+                    if (this.checked) {
+                        checkboxItem.classList.add('checked');
+                    } else {
+                        checkboxItem.classList.remove('checked');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

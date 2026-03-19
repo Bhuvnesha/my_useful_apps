@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevPrompt — Code Prompt Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a26;
+    --border: #2a2a40;
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --accent3: #5cfcb8;
+    --warn: #f9a825;
+    --text: #e8e8f0;
+    --muted: #6b6b90;
+    --highlight: rgba(124,92,252,0.12);
+    --error-bg: rgba(252,92,125,0.08);
+    --error-border: rgba(252,92,125,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,92,252,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 80%, rgba(252,92,125,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .logo {
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle { color: var(--muted); font-size: 16px; margin-top: 12px; font-weight: 400; }
+
+  .generator {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 720px) { .generator { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+
+  .panel.has-error {
+    border-color: var(--error-border) !important;
+    background: linear-gradient(to bottom, var(--error-bg), var(--card));
+    animation: shake 0.32s ease;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-6px); }
+    60%     { transform: translateX(6px); }
+  }
+
+  /* Panel header */
+  .panel-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+    min-height: 28px;
+  }
+
+  .panel-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    flex: 1;
+  }
+
+  .panel-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin-left: 10px;
+  }
+
+  /* Clear / Reset button */
+  .clear-btn {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    background: transparent;
+    border: 1.5px solid rgba(252,92,125,0.35);
+    border-radius: 7px;
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    margin-left: 14px;
+    flex-shrink: 0;
+  }
+
+  .clear-btn.visible { display: flex; }
+  .clear-btn:hover   { background: rgba(252,92,125,0.12); border-color: var(--accent2); }
+
+  .clear-btn svg {
+    width: 9px; height: 9px;
+    stroke: currentColor; fill: none;
+    stroke-width: 2.5; stroke-linecap: round;
+  }
+
+  /* For options panel – always visible reset */
+  .reset-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: 14px;
+    flex-shrink: 0;
+  }
+
+  .reset-btn:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(252,92,125,0.08); }
+
+  .reset-btn svg {
+    width: 10px; height: 10px;
+    stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* Error hint inside panel */
+  .error-hint {
+    display: none;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent2);
+    margin-top: 12px;
+    padding: 9px 13px;
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+    border-radius: 8px;
+  }
+
+  .error-hint.show { display: block; animation: fadeIn 0.2s ease; }
+
+  /* Tech categories */
+  .tech-category { margin-bottom: 18px; }
+  .tech-category:last-child { margin-bottom: 0; }
+
+  .cat-title {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .tech-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .chip {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.15s;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .chip:hover { border-color: var(--accent); color: var(--text); background: var(--highlight); }
+  .chip.active[data-group="frontend"]       { border-color: var(--accent);  color: #fff;          background: rgba(124,92,252,0.22); }
+  .chip.active[data-group="css"]            { border-color: var(--accent3); color: var(--accent3); background: rgba(92,252,184,0.12); }
+  .chip.active[data-group="backend-php"]    { border-color: var(--warn);    color: var(--warn);    background: rgba(249,168,37,0.12); }
+  .chip.active[data-group="backend-python"] { border-color: #4fc3f7;        color: #4fc3f7;        background: rgba(79,195,247,0.12); }
+
+  /* Element list */
+  .element-search {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 16px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 10px;
+  }
+
+  .element-search:focus { border-color: var(--accent); }
+  .element-search::placeholder { color: var(--muted); }
+
+  .element-list {
+    max-height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .element-item {
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    color: var(--muted);
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .element-item::before { content: '›'; font-size: 16px; transition: transform 0.15s; }
+  .element-item:hover { background: var(--highlight); color: var(--text); border-color: var(--border); }
+  .element-item:hover::before { transform: translateX(3px); }
+  .element-item.active { background: var(--highlight); border-color: var(--accent); color: var(--text); }
+
+  .custom-input-wrap { margin-top: 12px; }
+
+  .custom-el {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+    min-height: 58px;
+    transition: border-color 0.15s;
+  }
+
+  .custom-el:focus { border-color: var(--accent2); }
+  .custom-el::placeholder { color: var(--muted); }
+
+  /* Options */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .option-divider {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 2px;
+  }
+
+  .option-divider span {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .option-divider::before,
+  .option-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    transition: all 0.15s;
+    font-size: 13px;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .option-item:hover { border-color: var(--accent); color: var(--text); }
+
+  /* Custom checkbox */
+  .option-item input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .option-item input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .option-item input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px; top: 1px;
+    width: 5px; height: 8px;
+    border: 2px solid #fff;
+    border-top: none; border-left: none;
+    transform: rotate(45deg);
+  }
+
+  /* Documentation checkboxes – teal accent */
+  .option-item.doc-opt { border-color: rgba(92,252,184,0.18); }
+  .option-item.doc-opt:hover { border-color: var(--accent3); color: var(--text); }
+  .option-item.doc-opt input[type="checkbox"]:checked { background: var(--accent3); border-color: var(--accent3); }
+  .option-item.doc-opt input[type="checkbox"]:checked::after { border-color: #0a0a0f; }
+
+  /* Validation bar */
+  .validation-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 20px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    transition: all 0.25s;
+  }
+
+  .validation-bar.valid   { border-color: rgba(92,252,184,0.35); background: rgba(92,252,184,0.04); }
+  .validation-bar.invalid { border-color: var(--error-border);   background: var(--error-bg); }
+
+  .val-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .validation-bar.valid   .val-dot { background: var(--accent3); box-shadow: 0 0 7px var(--accent3); }
+  .validation-bar.invalid .val-dot { background: var(--accent2); box-shadow: 0 0 7px var(--accent2); }
+
+  .val-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .validation-bar.valid   .val-text { color: var(--accent3); }
+  .validation-bar.invalid .val-text { color: var(--accent2); }
+
+  .val-checks { display: flex; gap: 7px; }
+
+  .val-check {
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .val-check.ok   { border-color: rgba(92,252,184,0.4);  color: var(--accent3); background: rgba(92,252,184,0.08); }
+  .val-check.fail { border-color: var(--error-border);   color: var(--accent2); background: var(--error-bg); }
+
+  /* Generate button */
+  .generate-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .generate-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,92,252,0.4); }
+  .generate-btn:hover::after { opacity: 1; }
+  .generate-btn:active { transform: translateY(0); }
+
+  /* Output */
+  .output-section {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .output-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent3);
+  }
+
+  .copy-btn {
+    padding: 7px 16px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.1em;
+  }
+
+  .copy-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+  .copy-btn.copied { border-color: var(--accent3); color: var(--accent3); }
+
+  .output-body { padding: 24px; }
+
+  .prompt-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .prompt-text .hl-tech    { color: var(--accent); font-weight: 700; }
+  .prompt-text .hl-element { color: var(--accent2); font-weight: 700; }
+  .prompt-text .hl-section { color: var(--accent3); }
+
+  .empty-state { padding: 52px 24px; text-align: center; color: var(--muted); }
+  .empty-icon  { font-size: 44px; margin-bottom: 14px; opacity: 0.35; }
+  .empty-state p { font-size: 14px; }
+
+  .history-section { margin-top: 28px; }
+
+  .history-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .history-list { display: flex; flex-direction: column; gap: 7px; }
+
+  .history-item {
+    padding: 11px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .history-item:hover { border-color: var(--accent); color: var(--text); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(7px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-family: 'Space Mono', monospace;
+    font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-left: 6px;
+  }
+
+  .badge-fe  { background: rgba(124,92,252,0.2); color: var(--accent); }
+  .badge-css { background: rgba(92,252,184,0.2);  color: var(--accent3); }
+  .badge-php { background: rgba(249,168,37,0.2);  color: var(--warn); }
+  .badge-py  { background: rgba(79,195,247,0.2);  color: #4fc3f7; }
+
+  .fullpanel { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo">// DevPrompt Generator v2.0</div>
+    <h1>Generate <span>Dev Prompts</span><br>Instantly</h1>
+    <p class="subtitle">Select a tech stack, pick an element, configure options — get a precise AI-ready prompt.</p>
+  </header>
+
+  <div class="generator">
+
+    <!-- ── 01: Tech Stack ── -->
+    <div class="panel" id="panel-tech">
+      <div class="panel-header">
+        <div class="panel-label">01 — Select Technology</div>
+        <button class="clear-btn" id="clear-tech" onclick="clearSection('tech')" title="Clear technology selection">
+          <svg viewBox="0 0 12 12"><line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/></svg>
+          Clear
+        </button>
+      </div>
+
+      <div class="tech-category">
+        <div class="cat-title">Frontend JS <span class="badge badge-fe">FE</span></div>
+        <div class="tech-chips">
+          <div class="chip" data-group="frontend" data-value="HTML/CSS/jQuery">HTML+CSS+jQuery</div>
+          <div class="chip" data-group="frontend" data-value="React">React</div>
+          <div class="chip" data-group="frontend" data-value="Vue.js">Vue.js</div>
+          <div class="chip" data-group="frontend" data-value="Angular">Angular</div>
+        </div>
+      </div>
+
+      <div class="tech-category">
+        <div class="cat-title">CSS Frameworks <span class="badge badge-css">CSS</span></div>
+        <div class="tech-chips">
+          <div class="chip" data-group="css" data-value="Bootstrap">Bootstrap</div>
+          <div class="chip" data-group="css" data-value="Tailwind CSS">Tailwind</div>
+          <div class="chip" data-group="css" data-value="Material UI">Material UI</div>
+        </div>
+      </div>
+
+      <div class="tech-category">
+        <div class="cat-title">Backend PHP <span class="badge badge-php">PHP</span></div>
+        <div class="tech-chips">
+          <div class="chip" data-group="backend-php" data-value="Core PHP">Core PHP</div>
+          <div class="chip" data-group="backend-php" data-value="Laravel">Laravel</div>
+          <div class="chip" data-group="backend-php" data-value="CodeIgniter">CodeIgniter</div>
+          <div class="chip" data-group="backend-php" data-value="Symfony">Symfony</div>
+        </div>
+      </div>
+
+      <div class="tech-category">
+        <div class="cat-title">Backend Python <span class="badge badge-py">PY</span></div>
+        <div class="tech-chips">
+          <div class="chip" data-group="backend-python" data-value="Python (core)">Core Python</div>
+          <div class="chip" data-group="backend-python" data-value="Flask">Flask</div>
+          <div class="chip" data-group="backend-python" data-value="Django">Django</div>
+          <div class="chip" data-group="backend-python" data-value="Streamlit">Streamlit</div>
+        </div>
+      </div>
+
+      <div class="error-hint" id="err-tech">⚠ Select a technology before generating.</div>
+    </div>
+
+    <!-- ── 02: Element ── -->
+    <div class="panel" id="panel-element">
+      <div class="panel-header">
+        <div class="panel-label">02 — Choose Element</div>
+        <button class="clear-btn" id="clear-element" onclick="clearSection('element')" title="Clear element selection">
+          <svg viewBox="0 0 12 12"><line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/></svg>
+          Clear
+        </button>
+      </div>
+
+      <input class="element-search" type="text" id="elementSearch" placeholder="Search elements..." oninput="filterElements()">
+      <div class="element-list" id="elementList"></div>
+
+      <div class="custom-input-wrap">
+        <div class="cat-title" style="margin-bottom:8px;">Or describe your own</div>
+        <textarea class="custom-el" id="customElement" placeholder="e.g. A real-time chat with typing indicators..." oninput="onCustomInput()"></textarea>
+      </div>
+
+      <div class="error-hint" id="err-element">⚠ Select or describe an element before generating.</div>
+    </div>
+
+    <!-- ── 03: Options ── -->
+    <div class="panel fullpanel" id="panel-options">
+      <div class="panel-header">
+        <div class="panel-label">03 — Prompt Options</div>
+        <button class="reset-btn" onclick="clearSection('options')" title="Reset options to defaults">
+          <svg viewBox="0 0 14 14"><path d="M12 7A5 5 0 1 1 7 2a5 5 0 0 1 3.5 1.5L12 2v4H8l1.5-1.5A3 3 0 1 0 10 7"/></svg>
+          Reset
+        </button>
+      </div>
+
+      <div class="options-grid">
+
+        <div class="option-divider"><span>Code Quality</span></div>
+        <label class="option-item"><input type="checkbox" id="opt-comments"    checked> Include code comments</label>
+        <label class="option-item"><input type="checkbox" id="opt-complete">           Full working code only</label>
+        <label class="option-item"><input type="checkbox" id="opt-bestpractice" checked> Apply best practices</label>
+        <label class="option-item"><input type="checkbox" id="opt-typescript">         Use TypeScript</label>
+
+        <div class="option-divider"><span>Features</span></div>
+        <label class="option-item"><input type="checkbox" id="opt-responsive">  Make it responsive</label>
+        <label class="option-item"><input type="checkbox" id="opt-error">       Include error handling</label>
+        <label class="option-item"><input type="checkbox" id="opt-security">    Security considerations</label>
+        <label class="option-item"><input type="checkbox" id="opt-stepbystep"> Step-by-step explanation</label>
+
+        <div class="option-divider"><span>Documentation</span></div>
+        <label class="option-item doc-opt"><input type="checkbox" id="opt-doc-inline"  checked> Inline code documentation</label>
+        <label class="option-item doc-opt"><input type="checkbox" id="opt-doc-jsdoc">          JSDoc / PHPDoc / Docstrings</label>
+        <label class="option-item doc-opt"><input type="checkbox" id="opt-doc-readme">         Generate README &amp; usage guide</label>
+        <label class="option-item doc-opt"><input type="checkbox" id="opt-doc-api">            API reference documentation</label>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Validation Bar -->
+  <div class="validation-bar" id="validationBar">
+    <div class="val-dot"></div>
+    <div class="val-text" id="valText">Select a technology and element to generate your prompt.</div>
+    <div class="val-checks">
+      <div class="val-check fail" id="vc-tech">Technology</div>
+      <div class="val-check fail" id="vc-element">Element</div>
+    </div>
+  </div>
+
+  <button class="generate-btn" id="generateBtn" onclick="generatePrompt()">⚡ Generate Prompt</button>
+
+  <!-- Output -->
+  <div class="output-section" id="outputSection">
+    <div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <p>Your generated prompt will appear here.</p>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-section" id="historySection" style="display:none;">
+    <div class="history-label">Recent Prompts</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const ELEMENTS = {
+  frontend: [
+    "Create a reusable button component",
+    "Build a modal/dialog component",
+    "Implement a dropdown/select component",
+    "Create a responsive navbar",
+    "Build a form with validation",
+    "Create a data table with sorting & filtering",
+    "Build a carousel/slider",
+    "Implement infinite scroll",
+    "Create a toast/notification system",
+    "Build a tabbed interface",
+    "Implement dark/light mode toggle",
+    "Create a file upload component",
+    "Build a search with autocomplete",
+    "Implement lazy loading for images",
+    "Create a progress bar component",
+    "Build a stepper/wizard form",
+    "Implement drag and drop",
+    "Create an accordion component",
+    "Build a date picker",
+    "Implement a rating/star component",
+  ],
+  css: [
+    "Create a responsive sidebar layout",
+    "Build a full admin dashboard",
+    "Create a responsive grid card layout",
+    "Build a hero section",
+    "Create a pricing table",
+    "Build a sticky header with scroll effect",
+    "Create a login/register page",
+    "Build a responsive footer",
+    "Create a timeline component",
+    "Build a kanban board layout",
+    "Create statistics/metrics cards",
+    "Build a landing page layout",
+    "Create a profile/avatar card",
+    "Build a notification bell with badge",
+    "Create a breadcrumb navigation",
+  ],
+  "backend-php": [
+    "Send email with SMTP",
+    "Implement form validation",
+    "Create a REST API endpoint",
+    "Implement JWT authentication",
+    "File upload with validation",
+    "Database CRUD operations",
+    "Implement pagination",
+    "Create a middleware",
+    "Session and cookie management",
+    "Image resizing and processing",
+    "Generate and export PDF",
+    "Implement rate limiting",
+    "Queue a background job",
+    "Create an API resource response",
+    "Implement role-based access control",
+    "Write a database migration",
+    "Implement caching with Redis",
+    "Create a scheduled task/cron job",
+    "Handle file downloads",
+    "Database relationships & eager loading",
+  ],
+  "backend-python": [
+    "Send email via SMTP/SendGrid",
+    "Implement form validation",
+    "Create a REST API route",
+    "JWT authentication",
+    "Handle file uploads",
+    "Connect to a database with ORM",
+    "Create a data dashboard",
+    "Web scraping with BeautifulSoup",
+    "Create an interactive data chart",
+    "Implement user authentication login flow",
+    "Build a CSV/Excel export",
+    "Create a background task with Celery",
+    "Implement caching",
+    "Rate limiting on API endpoints",
+    "Create a CLI tool with argparse",
+    "Build a real-time feature with WebSockets",
+    "Connect to a third-party API",
+    "Implement logging",
+    "Create a PDF report",
+    "Build a machine learning model endpoint",
+  ],
+};
+
+const TECH_CTX = {
+  "HTML/CSS/jQuery":  { type:"frontend", lang:"JavaScript (jQuery)",         note:"Use vanilla HTML, CSS, and jQuery syntax. Avoid ES6+ unless necessary." },
+  "React":            { type:"frontend", lang:"React (JSX)",                  note:"Use functional components with hooks. No class components." },
+  "Vue.js":           { type:"frontend", lang:"Vue 3 (Composition API)",      note:"Use <script setup> and Composition API." },
+  "Angular":          { type:"frontend", lang:"Angular (TypeScript)",          note:"Use Angular standalone components where appropriate." },
+  "Bootstrap":        { type:"css",      lang:"Bootstrap 5",                  note:"Use Bootstrap utility classes and component classes. Minimal custom CSS." },
+  "Tailwind CSS":     { type:"css",      lang:"Tailwind CSS v3",              note:"Utility-first approach. Use Tailwind classes exclusively." },
+  "Material UI":      { type:"css",      lang:"Material UI (MUI) for React",  note:"Use MUI components and sx prop for styling." },
+  "Core PHP":         { type:"backend",  lang:"PHP 8+",                       note:"Plain PHP without frameworks. Use PDO for database." },
+  "Laravel":          { type:"backend",  lang:"Laravel 11+",                  note:"Use Eloquent ORM, Blade templates, artisan commands, and Laravel conventions." },
+  "CodeIgniter":      { type:"backend",  lang:"CodeIgniter 4",                note:"Use CI4 MVC structure, Query Builder, and CI4 conventions." },
+  "Symfony":          { type:"backend",  lang:"Symfony 7",                    note:"Use Symfony components, Doctrine ORM, Twig templates." },
+  "Python (core)":    { type:"backend",  lang:"Python 3.11+",                 note:"Standard library focus. Pythonic, clean code with type hints." },
+  "Flask":            { type:"backend",  lang:"Flask 3+",                     note:"Lightweight routes. Use Flask-SQLAlchemy, Flask-WTF if needed." },
+  "Django":           { type:"backend",  lang:"Django 5+",                    note:"Use Django ORM, class-based views, templates, and DRF for APIs." },
+  "Streamlit":        { type:"backend",  lang:"Streamlit",                    note:"Use st.* components. Keep it simple and interactive for data apps." },
+};
+
+const PHP_TECHS = ['Core PHP','Laravel','CodeIgniter','Symfony'];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let selectedTech    = null;
+let selectedElement = null;
+let history         = [];
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderElements([]);
+updateValidation();
+
+// Chip clicks
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const group    = chip.dataset.group;
+    const wasActive = chip.classList.contains('active');
+
+    document.querySelectorAll(`.chip[data-group="${group}"]`).forEach(c => c.classList.remove('active'));
+
+    if (!wasActive) {
+      chip.classList.add('active');
+      selectedTech = chip.dataset.value;
+      loadElements(selectedTech);
+      clearErr('tech');
+    } else {
+      selectedTech = null;
+      renderElements([]);
+      selectedElement = null;
+      toggleClear('element', false);
+    }
+
+    toggleClear('tech', !!selectedTech);
+    updateValidation();
+  });
+});
+
+// ── Clear helpers ─────────────────────────────────────────────────────────────
+function clearSection(s) {
+  if (s === 'tech') {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    selectedTech = null;
+    selectedElement = null;
+    renderElements([]);
+    document.getElementById('elementSearch').value = '';
+    document.getElementById('customElement').value = '';
+    toggleClear('tech',    false);
+    toggleClear('element', false);
+    clearErr('tech');
+    clearErr('element');
+  }
+
+  if (s === 'element') {
+    document.querySelectorAll('.element-item').forEach(e => e.classList.remove('active'));
+    selectedElement = null;
+    document.getElementById('customElement').value = '';
+    document.getElementById('elementSearch').value = '';
+    if (selectedTech) filterElements();
+    toggleClear('element', false);
+    clearErr('element');
+  }
+
+  if (s === 'options') {
+    document.getElementById('opt-comments').checked     = true;
+    document.getElementById('opt-complete').checked     = false;
+    document.getElementById('opt-bestpractice').checked = true;
+    document.getElementById('opt-typescript').checked   = false;
+    document.getElementById('opt-responsive').checked   = false;
+    document.getElementById('opt-error').checked        = false;
+    document.getElementById('opt-security').checked     = false;
+    document.getElementById('opt-stepbystep').checked   = false;
+    document.getElementById('opt-doc-inline').checked   = true;
+    document.getElementById('opt-doc-jsdoc').checked    = false;
+    document.getElementById('opt-doc-readme').checked   = false;
+    document.getElementById('opt-doc-api').checked      = false;
+  }
+
+  updateValidation();
+}
+
+function toggleClear(section, show) {
+  document.getElementById(`clear-${section}`)?.classList.toggle('visible', show);
+}
+
+function clearErr(section) {
+  document.getElementById(`panel-${section}`)?.classList.remove('has-error');
+  document.getElementById(`err-${section}`)?.classList.remove('show');
+}
+
+// ── Elements ──────────────────────────────────────────────────────────────────
+function getElemGroup(tech) {
+  const ctx = TECH_CTX[tech];
+  if (!ctx) return [];
+  if (ctx.type === 'frontend') return ELEMENTS.frontend;
+  if (ctx.type === 'css')      return ELEMENTS.css;
+  return PHP_TECHS.includes(tech) ? ELEMENTS['backend-php'] : ELEMENTS['backend-python'];
+}
+
+function loadElements(tech) {
+  renderElements(getElemGroup(tech));
+  selectedElement = null;
+  document.getElementById('elementSearch').value = '';
+  toggleClear('element', false);
+}
+
+function renderElements(items) {
+  const list = document.getElementById('elementList');
+  if (!items.length) {
+    list.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:14px 10px;font-family:'Space Mono',monospace;">${selectedTech ? 'No results.' : '← Select a technology first'}</div>`;
+    return;
+  }
+  list.innerHTML = items.map(el =>
+    `<div class="element-item" onclick="pickElement(this,'${el.replace(/'/g,"\\'")}')"><span>${el}</span></div>`
+  ).join('');
+}
+
+function filterElements() {
+  const q = document.getElementById('elementSearch').value.toLowerCase();
+  const items = selectedTech ? getElemGroup(selectedTech).filter(e => e.toLowerCase().includes(q)) : [];
+  renderElements(items);
+}
+
+function pickElement(el, val) {
+  document.querySelectorAll('.element-item').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  selectedElement = val;
+  document.getElementById('customElement').value = '';
+  toggleClear('element', true);
+  clearErr('element');
+  updateValidation();
+}
+
+function onCustomInput() {
+  const val = document.getElementById('customElement').value.trim();
+  if (val) {
+    document.querySelectorAll('.element-item').forEach(e => e.classList.remove('active'));
+    selectedElement = null;
+    toggleClear('element', true);
+    clearErr('element');
+  } else {
+    toggleClear('element', false);
+  }
+  updateValidation();
+}
+
+// ── Validation bar ────────────────────────────────────────────────────────────
+function updateValidation() {
+  const custom     = document.getElementById('customElement').value.trim();
+  const hasElement = !!(selectedElement || custom);
+  const hasTech    = !!selectedTech;
+  const isValid    = hasTech && hasElement;
+
+  const bar     = document.getElementById('validationBar');
+  const valText = document.getElementById('valText');
+  document.getElementById('vc-tech').className    = 'val-check ' + (hasTech    ? 'ok' : 'fail');
+  document.getElementById('vc-element').className = 'val-check ' + (hasElement ? 'ok' : 'fail');
+
+  if (isValid) {
+    bar.className = 'validation-bar valid';
+    const elLabel = selectedElement || (custom.length > 42 ? custom.slice(0,42)+'…' : custom);
+    valText.textContent = `Ready — ${selectedTech} · ${elLabel}`;
+  } else if (!hasTech && !hasElement) {
+    bar.className = 'validation-bar';
+    valText.textContent = 'Select a technology and element to generate your prompt.';
+  } else if (!hasTech) {
+    bar.className = 'validation-bar invalid';
+    valText.textContent = 'Select a technology to continue.';
+  } else {
+    bar.className = 'validation-bar invalid';
+    valText.textContent = 'Select or describe an element to continue.';
+  }
+}
+
+// ── Generate ──────────────────────────────────────────────────────────────────
+function generatePrompt() {
+  const custom  = document.getElementById('customElement').value.trim();
+  const element = custom || selectedElement;
+  let errors = false;
+
+  if (!selectedTech) {
+    document.getElementById('panel-tech').classList.add('has-error');
+    document.getElementById('err-tech').classList.add('show');
+    errors = true;
+  }
+
+  if (!element) {
+    document.getElementById('panel-element').classList.add('has-error');
+    document.getElementById('err-element').classList.add('show');
+    errors = true;
+  }
+
+  if (errors) {
+    document.querySelector('.generator').scrollIntoView({ behavior:'smooth', block:'start' });
+    return;
+  }
+
+  const ctx  = TECH_CTX[selectedTech];
+  const opts = {
+    comments:    document.getElementById('opt-comments').checked,
+    complete:    document.getElementById('opt-complete').checked,
+    bestprac:    document.getElementById('opt-bestpractice').checked,
+    typescript:  document.getElementById('opt-typescript').checked,
+    responsive:  document.getElementById('opt-responsive').checked,
+    error:       document.getElementById('opt-error').checked,
+    security:    document.getElementById('opt-security').checked,
+    stepbystep:  document.getElementById('opt-stepbystep').checked,
+    docInline:   document.getElementById('opt-doc-inline').checked,
+    docJsdoc:    document.getElementById('opt-doc-jsdoc').checked,
+    docReadme:   document.getElementById('opt-doc-readme').checked,
+    docApi:      document.getElementById('opt-doc-api').checked,
+  };
+
+  const prompt = buildPrompt(selectedTech, ctx, element, opts);
+  displayPrompt(prompt, selectedTech, element);
+  saveHistory(prompt, selectedTech, element);
+}
+
+function buildPrompt(tech, ctx, element, o) {
+  const L = [];
+
+  // Persona
+  L.push(`You are an expert ${ctx.lang} developer.`);
+  L.push(`${ctx.note}`);
+  L.push(``);
+  L.push(`Task: ${element} using ${tech}.`);
+  L.push(``);
+
+  // Code Quality
+  L.push(`Requirements:`);
+  if (o.complete)   L.push(`- Provide a complete, fully working implementation — no placeholders or TODOs.`);
+  if (o.comments)   L.push(`- Add clear, concise inline comments to explain key logic.`);
+  if (o.bestprac)   L.push(`- Follow modern ${tech} best practices and conventions.`);
+  if (o.responsive) L.push(`- Ensure the implementation is fully responsive across mobile, tablet, and desktop.`);
+  if (o.error)      L.push(`- Include proper error handling and edge case management.`);
+  if (o.security)   L.push(`- Implement relevant security best practices (XSS, CSRF, input sanitization, etc.).`);
+  if (o.typescript) L.push(`- Use TypeScript with proper type annotations and interfaces.`);
+
+  // Documentation
+  const isPython = ['Python (core)','Flask','Django','Streamlit'].includes(tech);
+  const docType  = isPython ? 'Docstrings' : (ctx.type === 'backend' ? 'PHPDoc' : 'JSDoc');
+  const docItems = [];
+  if (o.docInline) docItems.push(`Inline code documentation explaining logic at each key step.`);
+  if (o.docJsdoc)  docItems.push(`${docType} annotations for all functions, classes, and parameters.`);
+  if (o.docReadme) docItems.push(`A README section covering: overview, installation, usage example, and configuration.`);
+  if (o.docApi)    docItems.push(`API reference documentation: endpoints/methods, parameters, return values, and response formats.`);
+
+  L.push(``);
+  L.push(`Documentation:`);
+  if (docItems.length) {
+    docItems.forEach(d => L.push(`- ${d}`));
+  } else {
+    L.push(`- No additional documentation required beyond the code itself.`);
+  }
+
+  // Deliverables
+  L.push(``);
+  L.push(`Deliverables:`);
+
+  if (ctx.type === 'frontend' || ctx.type === 'css') {
+    L.push(`1. The complete ${ctx.lang} code.`);
+    L.push(`2. A brief explanation of component structure and props/inputs.`);
+    if (o.stepbystep) L.push(`3. Step-by-step breakdown of the implementation logic.`);
+    L.push(`4. Instructions on how to integrate it into an existing project.`);
+  } else {
+    L.push(`1. The complete ${ctx.lang} code.`);
+    L.push(`2. Required dependencies and package installation commands.`);
+    L.push(`3. Configuration and environment variable setup.`);
+    if (o.stepbystep) L.push(`4. Step-by-step explanation of the implementation.`);
+    L.push(`5. An end-to-end usage example.`);
+  }
+
+  L.push(``);
+  L.push(`Format: Use clearly labeled code blocks with syntax highlighting. Keep explanations concise and practical.`);
+
+  return L.join('\n');
+}
+
+function displayPrompt(prompt, tech, element) {
+  const sec = document.getElementById('outputSection');
+
+  const colored = prompt
+    .replace(new RegExp(rx(tech),    'g'), `<span class="hl-tech">${tech}</span>`)
+    .replace(new RegExp(rx(element), 'g'), `<span class="hl-element">${element}</span>`)
+    .replace(/(Requirements:|Documentation:|Deliverables:|Format:)/g, '<span class="hl-section">$1</span>');
+
+  sec.innerHTML = `
+    <div class="output-header">
+      <span class="output-title">Generated Prompt</span>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">Copy</button>
+    </div>
+    <div class="output-body">
+      <pre class="prompt-text">${colored}</pre>
+    </div>
+  `;
+  sec._rawPrompt = prompt;
+  sec.style.animation = 'none';
+  requestAnimationFrame(() => {
+    sec.style.animation = 'fadeIn 0.3s ease';
+    sec.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  });
+}
+
+function copyPrompt() {
+  const sec = document.getElementById('outputSection');
+  navigator.clipboard.writeText(sec._rawPrompt || '').then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function saveHistory(prompt, tech, element) {
+  history.unshift({ prompt, tech, element, label:`${tech} — ${element}` });
+  if (history.length > 6) history.pop();
+  document.getElementById('historySection').style.display = 'block';
+  document.getElementById('historyList').innerHTML = history.map((h, i) =>
+    `<div class="history-item" onclick="restoreHistory(${i})">${h.label}</div>`
+  ).join('');
+}
+
+function restoreHistory(i) {
+  const h = history[i];
+  displayPrompt(h.prompt, h.tech, h.element);
+}
+
+function rx(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Prompt Generator - Build Full-Stack Applications</title>
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .main-header {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 30px;
+        }
+        
+        .main-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .main-header .icon-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .main-header .magic-icon {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .main-header p {
+            font-size: 1.1rem;
+            color: #718096;
+        }
+        
+        .config-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .config-card h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+        
+        .form-label i {
+            color: #667eea;
+            margin-right: 5px;
+        }
+        
+        .form-select,
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-select:focus,
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+        }
+        
+        .module-description {
+            font-size: 0.875rem;
+            color: #718096;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .version-info {
+            font-size: 0.875rem;
+            color: #718096;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .module-count {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .generate-btn:hover::before {
+            left: 100%;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .prompt-output {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            display: none;
+        }
+        
+        .prompt-output.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .prompt-header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-copy {
+            background: #48bb78;
+            color: white;
+            border: none;
+        }
+        
+        .btn-copy:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+        
+        .btn-copy.copied {
+            background: #2f855a;
+        }
+        
+        .btn-download {
+            background: #4299e1;
+            color: white;
+            border: none;
+        }
+        
+        .btn-download:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+        
+        .btn-clear {
+            background: #718096;
+            color: white;
+            border: none;
+        }
+        
+        .btn-clear:hover {
+            background: #4a5568;
+            transform: translateY(-2px);
+        }
+        
+        .prompt-content {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 25px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #2d3748;
+            white-space: pre-wrap;
+        }
+        
+        .prompt-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .prompt-content::-webkit-scrollbar-track {
+            background: #edf2f7;
+            border-radius: 10px;
+        }
+        
+        .prompt-content::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 10px;
+        }
+        
+        .prompt-content::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+        
+        .tip-box {
+            background: #ebf8ff;
+            border: 2px solid #bee3f8;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .tip-box p {
+            margin: 0;
+            color: #2c5282;
+            font-size: 0.9rem;
+        }
+        
+        .tip-box strong {
+            color: #2a4365;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #718096;
+        }
+        
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: #667eea;
+        }
+        
+        .stats-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        @media (max-width: 768px) {
+            .main-header h1 {
+                font-size: 2rem;
+            }
+            
+            .prompt-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                width: 100%;
+            }
+            
+            .btn-action {
+                flex: 1;
+                justify-content: center;
+            }
+            
+            .stat-item {
+                flex: 1 1 45%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="main-header">
+            <div class="icon-wrapper">
+                <i class="bi bi-magic magic-icon"></i>
+                <h1>Magic Prompt Generator</h1>
+            </div>
+            <p>Generate detailed AI prompts for building full-stack applications</p>
+        </div>
+        
+        <!-- Stats Banner -->
+        <div class="stats-banner">
+            <div class="stat-item">
+                <div class="stat-number">10</div>
+                <div class="stat-label">Application Modules</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Backend Frameworks</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Frontend Stacks</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4</div>
+                <div class="stat-label">Database Options</div>
+            </div>
+        </div>
+        
+        <!-- Configuration Card -->
+        <div class="config-card">
+            <h2>Configure Your Stack <span class="module-count">All Modules Available</span></h2>
+            
+            <form id="configForm">
+                <div class="row g-4">
+                    <!-- Module Selection -->
+                    <div class="col-md-6">
+                        <label for="moduleSelect" class="form-label">
+                            <i class="bi bi-box-seam"></i> Application Module
+                        </label>
+                        <select class="form-select" id="moduleSelect" required>
+                            <option value="crud">CRUD Operations</option>
+                            <option value="single-auth">Single User Authentication</option>
+                            <option value="multi-auth">Multi-User Authentication</option>
+                            <option value="file-upload">File Upload System</option>
+                            <option value="permissions">User Permissions</option>
+                            <option value="menu-management">Menu Management System</option>
+                            <option value="widget-management">Widget Management System</option>
+                            <option value="2fa">Two-Factor Authentication</option>
+                            <option value="recruitment">Recruitment Management System</option>
+                            <option value="queue">Queue Management System</option>
+                        </select>
+                        <div class="module-description" id="moduleDescription">
+                            Create, Read, Update, Delete functionality
+                        </div>
+                    </div>
+                    
+                    <!-- Backend Selection -->
+                    <div class="col-md-6">
+                        <label for="backendSelect" class="form-label">
+                            <i class="bi bi-server"></i> Backend Framework
+                        </label>
+                        <select class="form-select" id="backendSelect" required>
+                            <option value="flask-3.0">Flask 3.0.x</option>
+                            <option value="flask-2.3">Flask 2.3.x</option>
+                            <option value="django-5.0">Django 5.0.x</option>
+                            <option value="django-4.2">Django 4.2 LTS</option>
+                            <option value="fastapi-0.109">FastAPI 0.109.x</option>
+                            <option value="fastapi-0.104">FastAPI 0.104.x</option>
+                            <option value="streamlit-1.31">Streamlit 1.31.x</option>
+                            <option value="streamlit-1.29">Streamlit 1.29.x</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Frontend Selection -->
+                    <div class="col-md-6">
+                        <label for="frontendSelect" class="form-label">
+                            <i class="bi bi-palette"></i> Frontend Stack
+                        </label>
+                        <select class="form-select" id="frontendSelect" required>
+                            <option value="bootstrap-jquery">Bootstrap 5 + jQuery</option>
+                            <option value="tailwind-jquery">Tailwind CSS + jQuery</option>
+                            <option value="bootstrap-react">Bootstrap + React</option>
+                            <option value="bootstrap-vue">Bootstrap + Vue.js</option>
+                            <option value="tailwind-react">Tailwind + React</option>
+                            <option value="tailwind-vue">Tailwind + Vue.js</option>
+                            <option value="bootstrap-antd">Bootstrap + Ant Design</option>
+                            <option value="tailwind-antd">Tailwind + Ant Design</option>
+                        </select>
+                        <div class="version-info" id="frontendVersion">
+                            Bootstrap 5.3 + jQuery 3.7
+                        </div>
+                    </div>
+                    
+                    <!-- Database Selection -->
+                    <div class="col-md-6">
+                        <label for="databaseSelect" class="form-label">
+                            <i class="bi bi-database"></i> Database
+                        </label>
+                        <select class="form-select" id="databaseSelect" required>
+                            <option value="mysql-8.0">MySQL 8.0.x</option>
+                            <option value="mysql-5.7">MySQL 5.7.x</option>
+                            <option value="mariadb-11.2">MariaDB 11.2.x</option>
+                            <option value="mariadb-10.11">MariaDB 10.11 LTS</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Documentation Checkbox -->
+                <div class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" id="documentationCheck" checked>
+                    <label class="form-check-label" for="documentationCheck">
+                        <i class="bi bi-file-text"></i> Include comprehensive documentation
+                    </label>
+                </div>
+                
+                <!-- Generate Button -->
+                <button type="submit" class="btn generate-btn">
+                    <i class="bi bi-magic"></i> Generate Magic Prompt
+                </button>
+            </form>
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Generating...</span>
+            </div>
+            <p class="mt-3">Crafting your perfect prompt...</p>
+        </div>
+        
+        <!-- Prompt Output -->
+        <div class="prompt-output" id="promptOutput">
+            <div class="prompt-header">
+                <h2>Generated Prompt</h2>
+                <div class="action-buttons">
+                    <button class="btn btn-action btn-copy" id="copyBtn">
+                        <i class="bi bi-clipboard"></i>
+                        <span id="copyText">Copy</span>
+                    </button>
+                    <button class="btn btn-action btn-download" id="downloadBtn">
+                        <i class="bi bi-download"></i>
+                        Download
+                    </button>
+                    <button class="btn btn-action btn-clear" id="clearBtn">
+                        <i class="bi bi-x-circle"></i>
+                        Clear
+                    </button>
+                </div>
+            </div>
+            
+            <div class="prompt-content" id="promptContent"></div>
+            
+            <div class="tip-box">
+                <p>
+                    <strong>💡 Pro Tip:</strong> Copy this prompt and paste it into your AI assistant (Claude, ChatGPT, Gemini, etc.) to get started with your project. 
+                    The prompt includes all technical specifications, requirements, and best practices for your selected stack.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>🚀 Select your tech stack, generate a comprehensive prompt, and let AI build your application!</strong></p>
+            <p class="mt-2" style="font-size: 0.85rem;">All 10 modules fully supported with detailed specifications</p>
+        </div>
+    </div>
+    
+    <!-- jQuery 3.7 -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Module descriptions
+        const moduleDescriptions = {
+            'crud': 'Create, Read, Update, Delete functionality',
+            'single-auth': 'Basic login/logout system',
+            'multi-auth': 'Role-based authentication with permissions',
+            'file-upload': 'Upload, store, and manage files securely',
+            'permissions': 'Granular permission management system',
+            'menu-management': 'Dynamic menu builder with drag & drop',
+            'widget-management': 'Dashboard widget system with customization',
+            '2fa': 'TOTP/SMS/Email two-factor authentication',
+            'recruitment': 'Job posting and applicant tracking system (ATS)',
+            'queue': 'Task queue and background job processing'
+        };
+        
+        // Frontend versions
+        const frontendVersions = {
+            'bootstrap-jquery': 'Bootstrap 5.3 + jQuery 3.7',
+            'tailwind-jquery': 'Tailwind 3.4 + jQuery 3.7',
+            'bootstrap-react': 'Bootstrap 5.3 + React 18',
+            'bootstrap-vue': 'Bootstrap 5.3 + Vue 3',
+            'tailwind-react': 'Tailwind 3.4 + React 18',
+            'tailwind-vue': 'Tailwind 3.4 + Vue 3',
+            'bootstrap-antd': 'Bootstrap 5.3 + Ant Design 5',
+            'tailwind-antd': 'Tailwind 3.4 + Ant Design 5'
+        };
+        
+        // Update module description on change
+        $('#moduleSelect').on('change', function() {
+            const selectedModule = $(this).val();
+            $('#moduleDescription').text(moduleDescriptions[selectedModule]);
+        });
+        
+        // Update frontend version on change
+        $('#frontendSelect').on('change', function() {
+            const selectedFrontend = $(this).val();
+            $('#frontendVersion').text(frontendVersions[selectedFrontend]);
+        });
+        
+        // Prompt templates - ALL 10 MODULES INCLUDED
+        const promptTemplates = {
+            'crud': function(config) {
+                return `Create a complete CRUD (Create, Read, Update, Delete) application with the following specifications:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - Design a flexible entity table with fields: id, name, description, status, created_at, updated_at
+   - Include proper indexes and constraints
+   - Use ${config.database.includes('mysql') ? 'MySQL' : 'MariaDB'} best practices
+
+2. **Backend API Endpoints:**
+   - POST /api/items - Create new item with validation
+   - GET /api/items - List all items with pagination (default 10 per page)
+   - GET /api/items/:id - Get single item details
+   - PUT /api/items/:id - Update existing item
+   - DELETE /api/items/:id - Soft delete item
+   - Include proper error handling and HTTP status codes
+   - Add input validation using ${config.backend.includes('flask') ? 'Flask-WTF/Marshmallow' : config.backend.includes('django') ? 'Django Forms/Serializers' : config.backend.includes('fastapi') ? 'Pydantic models' : 'built-in validation'}
+
+3. **Frontend Interface:**
+   - Responsive data table with search, filter, and sort capabilities
+   - Modal dialogs for create/edit operations
+   - Confirmation dialogs for delete actions
+   - Toast notifications for success/error messages
+   - Loading states and skeleton screens
+   - Form validation with real-time feedback
+   ${config.frontend.includes('react') ? '- Use React hooks (useState, useEffect) for state management' : ''}
+   ${config.frontend.includes('vue') ? '- Use Vue 3 Composition API' : ''}
+   ${config.frontend.includes('jquery') ? '- Use jQuery for AJAX calls and DOM manipulation' : ''}
+
+4. **Additional Features:**
+   - Database connection pooling
+   - SQL injection prevention
+   - CSRF protection
+   - RESTful API design principles
+   - Proper logging system
+   - Environment-based configuration
+
+${config.documentation ? `5. **Documentation:**
+   - README.md with setup instructions
+   - API endpoint documentation (Swagger/OpenAPI if FastAPI)
+   - Database schema diagram
+   - Code comments for complex logic
+   - Requirements.txt/package.json with all dependencies
+   - .env.example file for environment variables` : ''}
+
+**Project Structure:**
+Organize the code with proper separation of concerns (models, views/controllers, routes, templates/components).
+
+**Deliverables:**
+- Complete, working application code
+- Database migration scripts or SQL schema file
+- Configuration files (.env.example, config files)
+${config.documentation ? '- Comprehensive documentation' : ''}
+- Instructions to run the application locally`;
+            },
+            
+            'single-auth': function(config) {
+                return `Build a Single User Authentication system with the following specifications:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - User table: id, username, email, password_hash, is_active, last_login, created_at, updated_at
+   - Session table: id, user_id, token, expires_at, created_at
+   - Proper indexes on username, email, and token fields
+
+2. **Authentication Features:**
+   - User registration with email verification
+   - Secure password hashing using ${config.backend.includes('django') ? 'Django built-in' : 'bcrypt/werkzeug'}
+   - Login with username/email and password
+   - Session management with secure tokens
+   - Logout functionality (session invalidation)
+   - "Remember me" option (extended session)
+   - Password reset via email
+   - Account activation via email link
+
+3. **Security Measures:**
+   - Password strength validation (min 8 chars, uppercase, lowercase, number, special char)
+   - Rate limiting on login attempts (max 5 attempts per 15 minutes)
+   - CSRF protection on all forms
+   - Secure session cookies (HttpOnly, Secure, SameSite)
+   - SQL injection prevention
+   - XSS protection
+   - Password reset token expiration (1 hour)
+
+4. **Frontend Pages:**
+   - Login page with form validation
+   - Registration page with strength meter
+   - Password reset request page
+   - Password reset confirmation page
+   - User profile page (protected route)
+   - Email verification success/error pages
+   ${config.frontend.includes('react') || config.frontend.includes('vue') ? '- Protected route component/middleware' : ''}
+
+5. **API Endpoints:**
+   - POST /api/auth/register - User registration
+   - POST /api/auth/login - User login
+   - POST /api/auth/logout - User logout
+   - GET /api/auth/verify/:token - Email verification
+   - POST /api/auth/forgot-password - Password reset request
+   - POST /api/auth/reset-password - Password reset confirmation
+   - GET /api/auth/me - Get current user (protected)
+
+6. **Email Integration:**
+   - Configure SMTP for sending emails
+   - Email templates for verification and password reset
+   - Async email sending (if using FastAPI/Flask with Celery)
+
+${config.documentation ? `7. **Documentation:**
+   - Setup and installation guide
+   - Environment variables configuration
+   - API documentation
+   - Security best practices implemented
+   - Email configuration instructions` : ''}
+
+**Deliverables:**
+- Complete authentication system
+- Database schema and migrations
+- Email templates
+- Environment configuration examples
+${config.documentation ? '- Full documentation' : ''}`;
+            },
+            
+            'multi-auth': function(config) {
+                return `Create a Multi-User Authentication system with Role-Based Access Control (RBAC):
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - users: id, username, email, password_hash, is_active, created_at, updated_at
+   - roles: id, name, description, created_at
+   - permissions: id, name, resource, action, description
+   - user_roles: user_id, role_id (many-to-many)
+   - role_permissions: role_id, permission_id (many-to-many)
+   - sessions: id, user_id, token, expires_at
+
+2. **Default Roles:**
+   - Super Admin (full system access)
+   - Admin (manage users and content)
+   - Manager (view and edit assigned resources)
+   - User (basic access)
+   - Guest (read-only access)
+
+3. **Permission System:**
+   - Resource-based permissions (users, posts, settings, etc.)
+   - Action-based (create, read, update, delete, export)
+   - Permission checking middleware/decorators
+   - Dynamic permission evaluation
+
+4. **Authentication Features:**
+   - Multi-role user registration
+   - Role assignment during registration or by admin
+   - Login with role-based redirect
+   - Session management with role context
+   - OAuth2/JWT token support
+   - Refresh token mechanism
+
+5. **Role Management Interface:**
+   - Create/edit/delete roles (admin only)
+   - Assign permissions to roles
+   - Assign roles to users
+   - Permission matrix view
+   - Audit log for role changes
+
+6. **Frontend Components:**
+   - Role-based navigation menu
+   - Permission-gated UI elements
+   - Role selection dropdown (for admins assigning roles)
+   - User management dashboard
+   - Role management interface
+   ${config.frontend.includes('react') || config.frontend.includes('vue') ? '- Higher-order component/composable for permission checking' : ''}
+
+7. **API Endpoints:**
+   - POST /api/auth/register - Register with default role
+   - POST /api/auth/login - Login with role context
+   - GET /api/users - List users (admin only)
+   - PUT /api/users/:id/roles - Assign roles (admin only)
+   - GET /api/roles - List all roles
+   - POST /api/roles - Create role (super admin)
+   - PUT /api/roles/:id/permissions - Assign permissions
+   - GET /api/permissions - List all permissions
+   - Middleware/decorators for permission checking
+
+8. **Security:**
+   - Role hierarchy enforcement
+   - Privilege escalation prevention
+   - Audit logging for sensitive operations
+   - Rate limiting per role
+   - IP whitelisting for admin accounts (optional)
+
+${config.documentation ? `9. **Documentation:**
+   - RBAC architecture diagram
+   - Permission matrix documentation
+   - API documentation with permission requirements
+   - Role setup guide
+   - Security considerations` : ''}
+
+**Deliverables:**
+- Complete RBAC system
+- Database schema with sample data
+- Admin interface for role management
+- Permission checking utilities
+${config.documentation ? '- Comprehensive documentation' : ''}`;
+            },
+            
+            'file-upload': function(config) {
+                return `Develop a comprehensive File Upload and Management System:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - files: id, user_id, filename, original_name, file_path, file_size, mime_type, file_hash, is_public, created_at, updated_at
+   - file_categories: id, name, allowed_extensions, max_size_mb
+   - file_shares: id, file_id, shared_with_user_id, permission_level, expires_at
+
+2. **File Upload Features:**
+   - Single and multiple file upload
+   - Drag-and-drop interface
+   - Upload progress tracking with percentage
+   - File type validation (images, documents, videos, etc.)
+   - File size validation (configurable max size)
+   - Chunk upload for large files (>100MB)
+   - Resume interrupted uploads
+   - Client-side image preview before upload
+
+3. **File Management:**
+   - List all uploaded files with pagination
+   - Search and filter by name, type, date
+   - File categorization/tagging
+   - Rename files
+   - Move files to folders
+   - Delete files (soft delete with trash)
+   - Bulk operations (delete, download, move)
+   - File versioning system
+
+4. **Storage Options:**
+   - Local filesystem storage with organized structure
+   - Generate unique filenames to prevent collisions
+   - Store in /uploads/YYYY/MM/DD/ structure
+   - Optional: Cloud storage integration (S3-compatible)
+
+5. **Security Features:**
+   - File type whitelist/blacklist
+   - Malware scanning integration placeholder
+   - Generate secure download URLs
+   - Access control (owner, shared users only)
+   - File sharing with expiration links
+   - Download rate limiting
+   - Maximum storage quota per user
+
+6. **Image Processing:**
+   - Automatic thumbnail generation
+   - Image resizing (multiple sizes: thumbnail, medium, large)
+   - EXIF data extraction and storage
+   - Image optimization/compression
+   - Support for: JPG, PNG, GIF, WebP
+
+7. **API Endpoints:**
+   - POST /api/files/upload - Upload file(s)
+   - GET /api/files - List user files
+   - GET /api/files/:id - Get file metadata
+   - GET /api/files/:id/download - Download file
+   - PUT /api/files/:id - Update file metadata
+   - DELETE /api/files/:id - Delete file
+   - POST /api/files/:id/share - Share file with user
+   - GET /api/files/:id/thumbnail - Get image thumbnail
+
+8. **Frontend Interface:**
+   - Drag-and-drop upload zone
+   - Upload queue with progress bars
+   - File gallery view (grid/list toggle)
+   - File preview modal (images, PDFs)
+   - Breadcrumb navigation for folders
+   - Context menu for file operations
+   - File sharing dialog
+   ${config.frontend.includes('react') ? '- Use React state for upload management' : ''}
+   ${config.frontend.includes('vue') ? '- Use Vue reactivity for real-time updates' : ''}
+
+9. **Additional Features:**
+   - Storage usage statistics
+   - Recent files widget
+   - File activity log
+   - Download counter
+   - Duplicate file detection (by hash)
+
+${config.documentation ? `10. **Documentation:**
+   - File upload integration guide
+   - Storage configuration
+   - Security best practices
+   - API documentation
+   - Supported file types and limits` : ''}
+
+**Deliverables:**
+- Complete file upload system
+- Storage management utilities
+- Image processing pipeline
+- Secure download mechanism
+${config.documentation ? '- Full documentation' : ''}`;
+            },
+            
+            'permissions': function(config) {
+                return `Build a Granular User Permissions Management System:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - users: id, username, email, is_active, created_at
+   - groups: id, name, description, created_at
+   - permissions: id, codename, name, resource_type, action, description
+   - user_permissions: user_id, permission_id, granted_at, granted_by
+   - group_permissions: group_id, permission_id
+   - user_groups: user_id, group_id
+   - permission_overrides: user_id, resource_id, resource_type, permission_id, allow/deny
+
+2. **Permission Types:**
+   - Global permissions (system-wide)
+   - Resource-based permissions (per entity)
+   - Object-level permissions (per instance)
+   - Custom permissions (user-defined)
+
+3. **Permission Actions:**
+   - view (read access)
+   - create (add new)
+   - edit (modify existing)
+   - delete (remove)
+   - export (download data)
+   - import (upload data)
+   - publish (change status)
+   - share (grant access to others)
+
+4. **Permission Checking System:**
+   - Decorator/middleware for route protection
+   - Template/component helper for UI elements
+   - Inheritance from groups to users
+   - Override mechanism (deny takes precedence)
+   - Cached permission checking for performance
+   - Permission evaluation order: User deny > User allow > Group deny > Group allow
+
+5. **Group Management:**
+   - Create/edit/delete groups
+   - Assign permissions to groups
+   - Add/remove users from groups
+   - Nested groups support
+   - Default groups (Administrators, Moderators, Users)
+
+6. **User Permission Interface:**
+   - Permission matrix view (users × permissions)
+   - Group assignment interface
+   - Direct permission grant/revoke
+   - Permission inheritance visualization
+   - Effective permissions calculator
+   - Bulk permission assignment
+
+7. **API Endpoints:**
+   - GET /api/permissions - List all permissions
+   - POST /api/permissions - Create custom permission (admin)
+   - GET /api/users/:id/permissions - Get user's effective permissions
+   - POST /api/users/:id/permissions - Grant permission to user
+   - DELETE /api/users/:id/permissions/:perm_id - Revoke permission
+   - GET /api/groups - List all groups
+   - POST /api/groups - Create group
+   - POST /api/groups/:id/permissions - Assign permission to group
+   - POST /api/groups/:id/users - Add user to group
+   - POST /api/check-permission - Check if user has permission
+
+8. **Frontend Components:**
+   - Permission selector (tree/checkbox)
+   - Group selector with search
+   - Effective permissions viewer
+   - Permission audit trail
+   - Visual permission inheritance diagram
+   ${config.frontend.includes('react') || config.frontend.includes('vue') ? '- Permission context provider' : ''}
+
+9. **Advanced Features:**
+   - Time-based permissions (grant until date)
+   - Conditional permissions (if user has X, grant Y)
+   - Permission templates (predefined sets)
+   - Permission delegation (users can grant subset)
+   - Permission request workflow
+   - Audit log for all permission changes
+
+10. **Helper Functions:**
+   - has_permission(user, permission, resource=None)
+   - get_users_with_permission(permission)
+   - get_user_permissions(user, resource_type=None)
+   - grant_permission(user, permission, granted_by)
+   - revoke_permission(user, permission)
+
+${config.documentation ? `11. **Documentation:**
+   - Permission system architecture
+   - Permission evaluation flowchart
+   - API documentation
+   - Integration examples
+   - Best practices guide` : ''}
+
+**Deliverables:**
+- Complete permission system
+- Group management interface
+- Permission checking utilities
+- Audit logging system
+${config.documentation ? '- Comprehensive documentation' : ''}`;
+            },
+            
+            'menu-management': function(config) {
+                return `Create a Dynamic Menu Management System:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - menus: id, name, location, is_active, created_at, updated_at
+   - menu_items: id, menu_id, parent_id, title, url, icon, target, order, is_active, permission_required
+   - menu_item_metadata: item_id, meta_key, meta_value
+
+2. **Menu Features:**
+   - Multiple menu locations (header, footer, sidebar, mobile)
+   - Unlimited nesting levels (parent-child hierarchy)
+   - Drag-and-drop reordering
+   - Custom URLs or system pages
+   - External links support
+   - Icon selection (Font Awesome/Material Icons)
+   - Open in new tab option
+   - Conditional visibility (logged in/out, roles)
+
+3. **Menu Builder Interface:**
+   - Visual drag-and-drop menu builder
+   - Tree view with expand/collapse
+   - Add new menu item form
+   - Edit inline or modal
+   - Delete with confirmation
+   - Reorder via drag-and-drop
+   - Nested item indentation
+   - Preview menu in different locations
+
+4. **Menu Item Properties:**
+   - Title (display text)
+   - URL (internal/external)
+   - Icon class
+   - CSS classes (custom styling)
+   - Target (_self, _blank)
+   - Order/position
+   - Visibility rules
+   - Permission requirements
+   - Badge/label (e.g., "New", "Hot")
+
+5. **API Endpoints:**
+   - GET /api/menus - List all menus
+   - POST /api/menus - Create new menu
+   - GET /api/menus/:id - Get menu with items
+   - PUT /api/menus/:id - Update menu
+   - DELETE /api/menus/:id - Delete menu
+   - POST /api/menus/:id/items - Add menu item
+   - PUT /api/menus/:id/items/:item_id - Update menu item
+   - DELETE /api/menus/:id/items/:item_id - Delete menu item
+   - POST /api/menus/:id/items/reorder - Update item order
+   - GET /api/menus/location/:location - Get menu by location
+
+6. **Frontend Rendering:**
+   - Recursive menu component (for nested items)
+   - Active menu item highlighting
+   - Dropdown/mega menu support
+   - Mobile-responsive (hamburger menu)
+   - Breadcrumb generation from menu
+   - Multi-level dropdown navigation
+   ${config.frontend.includes('react') ? '- React component with hooks' : ''}
+   ${config.frontend.includes('vue') ? '- Vue component with recursive rendering' : ''}
+   ${config.frontend.includes('jquery') ? '- jQuery plugin for menu rendering' : ''}
+
+7. **Menu Builder UI:**
+   - Available items panel (pages, posts, custom links)
+   - Menu structure panel (drag-and-drop area)
+   - Item settings panel (edit properties)
+   - Location selector
+   - Save/discard changes buttons
+   - Real-time preview
+
+8. **Advanced Features:**
+   - Menu caching (for performance)
+   - Menu versioning (rollback changes)
+   - Multi-language menu support
+   - Menu templates (predefined structures)
+   - Mega menu builder (multi-column)
+   - Menu item visibility scheduling
+   - A/B testing different menus
+
+9. **Integration Points:**
+   - Automatic menu generation from routes
+   - Integration with CMS pages
+   - Dynamic menu items from database
+   - User role-based menu filtering
+   - Custom menu item types (via plugins)
+
+${config.documentation ? `10. **Documentation:**
+   - Menu builder user guide
+   - Developer integration guide
+   - API documentation
+   - Rendering examples
+   - Custom menu item types guide` : ''}
+
+**Deliverables:**
+- Complete menu management system
+- Drag-and-drop builder interface
+- Recursive menu renderer
+- Multiple menu location support
+${config.documentation ? '- Full documentation' : ''}`;
+            },
+            
+            'widget-management': function(config) {
+                return `Develop a Dashboard Widget Management System:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - widget_types: id, name, component_name, description, icon, category, default_config
+   - user_widgets: id, user_id, widget_type_id, position_x, position_y, width, height, config, is_visible
+   - dashboard_layouts: id, user_id, name, is_default, layout_data
+   - widget_data_sources: id, widget_id, source_type, source_config, refresh_interval
+
+2. **Built-in Widget Types:**
+   - Stats card (KPIs, metrics)
+   - Line/bar chart (time-series data)
+   - Pie/donut chart (distribution)
+   - Data table (recent activity)
+   - Calendar/scheduler
+   - Weather widget
+   - News feed
+   - Quick actions
+   - Notes/todo list
+   - User profile summary
+
+3. **Widget Management Features:**
+   - Drag-and-drop widget placement
+   - Resize widgets (grid-based or free-form)
+   - Add/remove widgets from dashboard
+   - Widget configuration panel
+   - Multiple dashboard layouts per user
+   - Share dashboard layouts
+   - Reset to default layout
+   - Import/export layouts
+
+4. **Grid System:**
+   - Responsive grid layout (12-column or 24-column)
+   - Snap-to-grid positioning
+   - Collision detection
+   - Auto-arrangement option
+   - Min/max widget sizes
+   - Breakpoints for mobile/tablet/desktop
+   ${config.frontend.includes('react') ? '- Use react-grid-layout library' : ''}
+   ${config.frontend.includes('vue') ? '- Use vue-grid-layout library' : ''}
+   ${config.frontend.includes('jquery') ? '- Use gridstack.js library' : ''}
+
+5. **Widget Configuration:**
+   - Widget-specific settings (color, title, data source)
+   - Data refresh intervals
+   - Custom data filters
+   - Display options (compact/expanded)
+   - Chart types and styling
+   - Data aggregation options
+
+6. **API Endpoints:**
+   - GET /api/widgets/types - List available widget types
+   - GET /api/dashboard - Get user's dashboard layout
+   - POST /api/dashboard/widgets - Add widget to dashboard
+   - PUT /api/dashboard/widgets/:id - Update widget config/position
+   - DELETE /api/dashboard/widgets/:id - Remove widget
+   - POST /api/dashboard/layouts - Save current layout
+   - GET /api/dashboard/layouts - Get saved layouts
+   - PUT /api/dashboard/layouts/:id/activate - Switch layout
+   - GET /api/widgets/:id/data - Get widget data
+   - POST /api/widgets/:id/refresh - Force refresh widget data
+
+7. **Frontend Components:**
+   - Dashboard grid container
+   - Widget wrapper component
+   - Widget configuration modal
+   - Widget library/catalog
+   - Layout selector
+   - Add widget button/panel
+   - Widget resize handles
+   - Widget drag handle
+   - Widget menu (settings, refresh, remove)
+
+8. **Widget Data Management:**
+   - Real-time data updates (WebSocket/polling)
+   - Cached data with TTL
+   - Lazy loading for off-screen widgets
+   - Data source abstraction (API, database query, external service)
+   - Error handling and fallback data
+   - Loading states and skeletons
+
+9. **Advanced Features:**
+   - Widget themes (light/dark)
+   - Widget interactions (click-through to detail pages)
+   - Widget-to-widget communication (event bus)
+   - Custom widget development API
+   - Widget permissions (who can add/configure)
+   - Widget analytics (usage tracking)
+   - Scheduled data exports
+   - Print dashboard functionality
+
+10. **Custom Widget Development:**
+   - Widget template/boilerplate
+   - Widget lifecycle hooks (mount, unmount, refresh)
+   - Widget config schema (JSON schema)
+   - Widget registration system
+   - Example custom widget
+
+${config.documentation ? `11. **Documentation:**
+   - User guide for dashboard customization
+   - Widget configuration reference
+   - Developer guide for custom widgets
+   - API documentation
+   - Widget library documentation` : ''}
+
+**Deliverables:**
+- Complete widget management system
+- Drag-and-drop dashboard builder
+- Multiple pre-built widgets
+- Layout management system
+- Custom widget development framework
+${config.documentation ? '- Comprehensive documentation' : ''}`;
+            },
+            
+            '2fa': function(config) {
+                return `Implement a comprehensive Two-Factor Authentication (2FA) System:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - users: id, username, email, password_hash, two_factor_enabled, two_factor_method
+   - totp_secrets: id, user_id, secret_key, is_verified, created_at, backup_codes
+   - sms_verification: id, user_id, phone_number, is_verified, last_sent_at
+   - verification_codes: id, user_id, code, expires_at, verified_at, method_type
+   - trusted_devices: id, user_id, device_fingerprint, last_used, expires_at
+
+2. **2FA Methods:**
+   - **TOTP (Time-based One-Time Password):**
+     - Generate QR code for authenticator apps (Google Authenticator, Authy)
+     - 6-digit codes that refresh every 30 seconds
+     - Use PyOTP/otplib library
+   - **SMS Verification:**
+     - Send 6-digit code via SMS
+     - Integrate with Twilio/SNS
+     - Rate limiting (max 5 SMS per hour)
+   - **Email Verification:**
+     - Send verification code via email
+     - Code expiration (10 minutes)
+   - **Backup Codes:**
+     - Generate 10 single-use backup codes
+     - Downloadable and printable
+
+3. **2FA Setup Flow:**
+   - User enables 2FA in account settings
+   - Choose 2FA method (TOTP/SMS/Email)
+   - For TOTP: Display QR code and manual entry key
+   - Verify setup with test code
+   - Generate and display backup codes
+   - Store encrypted secret in database
+   - Mark 2FA as enabled
+
+4. **Login Flow with 2FA:**
+   - User enters username/password
+   - If 2FA enabled, redirect to 2FA verification page
+   - User enters code from authenticator/SMS/email
+   - Validate code server-side
+   - Optional: "Trust this device" checkbox (30-day token)
+   - Grant access on successful verification
+   - Log failed attempts with lockout after 5 tries
+
+5. **API Endpoints:**
+   - POST /api/auth/2fa/enable - Enable 2FA for user
+   - GET /api/auth/2fa/qrcode - Get TOTP QR code
+   - POST /api/auth/2fa/verify-setup - Verify initial setup
+   - POST /api/auth/2fa/disable - Disable 2FA
+   - POST /api/auth/2fa/send-code - Send SMS/email code
+   - POST /api/auth/2fa/verify - Verify 2FA code during login
+   - GET /api/auth/2fa/backup-codes - Get new backup codes
+   - POST /api/auth/2fa/use-backup-code - Use backup code
+   - GET /api/auth/trusted-devices - List trusted devices
+   - DELETE /api/auth/trusted-devices/:id - Remove trusted device
+
+6. **Frontend Pages:**
+   - 2FA setup wizard (step-by-step)
+   - QR code display for TOTP
+   - Phone number input for SMS
+   - 2FA verification page (during login)
+   - Backup codes display/download
+   - 2FA settings management
+   - Trusted devices management
+   - "Lost your device?" recovery flow
+
+7. **Security Features:**
+   - Rate limiting on verification attempts
+   - Account lockout after repeated failures
+   - Encrypted secret storage
+   - Backup codes hashed in database
+   - Device fingerprinting for trusted devices
+   - IP-based anomaly detection
+   - Email notifications for 2FA changes
+   - Recovery mechanism (backup codes, support ticket)
+
+8. **User Experience:**
+   - "Remember this device" option
+   - Clear instructions and help text
+   - Alternative verification methods
+   - Countdown timer for code expiration
+   - Resend code button (with cooldown)
+   - QR code regeneration
+   ${config.frontend.includes('react') || config.frontend.includes('vue') ? '- Auto-focus on code input field' : ''}
+   - Auto-submit when 6 digits entered
+
+9. **Recovery Options:**
+   - Backup code usage
+   - Account recovery via support
+   - SMS fallback if TOTP fails
+   - Emergency email reset (with delay)
+   - Admin override (audit logged)
+
+10. **Admin Features:**
+   - View users with 2FA enabled
+   - Force 2FA for all users (policy)
+   - Reset user's 2FA (with notification)
+   - 2FA adoption statistics
+   - Failed verification attempt logs
+
+${config.documentation ? `11. **Documentation:**
+   - User setup guide
+   - Supported authenticator apps list
+   - Troubleshooting guide
+   - API documentation
+   - Security considerations
+   - Recovery process documentation` : ''}
+
+**Deliverables:**
+- Complete 2FA implementation
+- TOTP with QR code generation
+- SMS/Email verification option
+- Backup codes system
+- Trusted device management
+${config.documentation ? '- Full documentation' : ''}`;
+            },
+            
+            'recruitment': function(config) {
+                return `Build a comprehensive Recruitment Management System (ATS):
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - jobs: id, title, description, department, location, employment_type, salary_range, status, posted_date, closing_date
+   - applicants: id, first_name, last_name, email, phone, resume_url, cover_letter, linkedin_url, applied_date
+   - applications: id, job_id, applicant_id, status, stage, rating, notes, applied_date, updated_date
+   - interviews: id, application_id, interviewer_id, scheduled_date, interview_type, status, feedback, rating
+   - screening_questions: id, job_id, question, question_type, is_required, options
+   - applicant_answers: id, application_id, question_id, answer
+   - evaluations: id, application_id, evaluator_id, criteria, score, comments, evaluated_date
+   - offer_letters: id, application_id, offer_date, salary, start_date, status, notes
+
+2. **Job Management:**
+   - Create/edit/delete job postings
+   - Job templates for common positions
+   - Rich text job descriptions
+   - Requirements and qualifications lists
+   - Salary range (optional, can hide publicly)
+   - Employment types (Full-time, Part-time, Contract, Internship)
+   - Multiple locations and remote options
+   - Job status (Draft, Published, Closed, On-hold)
+   - Publish to careers page and job boards
+
+3. **Application Portal:**
+   - Public job listing page with search/filter
+   - Job detail page with apply button
+   - Application form with file upload
+   - Resume/CV upload (PDF, DOC, DOCX)
+   - Cover letter (optional)
+   - Custom screening questions per job
+   - Portfolio/work samples upload
+   - Social profile links (LinkedIn, GitHub)
+   - Email confirmation to applicant
+
+4. **Applicant Tracking:**
+   - Application pipeline stages:
+     - New → Screening → Phone Interview → Technical Interview → Final Interview → Offer → Hired/Rejected
+   - Drag-and-drop kanban board
+   - Bulk actions (reject, move stage)
+   - Applicant filtering and search
+   - Star/flag important candidates
+   - Internal notes and comments
+   - Email templates for communication
+   - Activity timeline per application
+
+5. **Interview Scheduling:**
+   - Schedule interviews with calendar integration
+   - Multiple interview rounds
+   - Interview types (Phone, Video, On-site)
+   - Assign interviewers
+   - Send interview invites (email/calendar)
+   - Interview feedback form
+   - Rating system (1-5 stars)
+   - Video interview integration (Zoom/Meet links)
+
+6. **Evaluation & Scoring:**
+   - Custom evaluation criteria
+   - Scorecard for each stage
+   - Multiple evaluators
+   - Weighted scoring
+   - Overall candidate rating
+   - Comparison matrix
+   - Interview feedback aggregation
+
+7. **API Endpoints:**
+   - GET /api/jobs - List active jobs (public)
+   - GET /api/jobs/:id - Job details (public)
+   - POST /api/jobs/:id/apply - Submit application
+   - GET /api/admin/jobs - All jobs (admin)
+   - POST /api/admin/jobs - Create job
+   - GET /api/admin/applications - All applications
+   - PUT /api/admin/applications/:id/stage - Update stage
+   - POST /api/admin/interviews - Schedule interview
+   - POST /api/admin/evaluations - Submit evaluation
+   - GET /api/admin/analytics - Recruitment analytics
+
+8. **Frontend Interfaces:**
+   - **Public Portal:**
+     - Job listings with search/filter
+     - Job detail page
+     - Application form
+   - **Admin Dashboard:**
+     - Job management
+     - Application kanban board
+     - Applicant database
+     - Interview calendar
+     - Analytics dashboard
+   - **Recruiter Tools:**
+     - Email templates
+     - Bulk actions
+     - Candidate comparison
+     - Reporting
+
+9. **Communication:**
+   - Email templates:
+     - Application received
+     - Application rejected
+     - Interview invitation
+     - Offer letter
+     - Custom templates
+   - Email tracking (opened, clicked)
+   - SMS notifications (optional)
+   - In-app messaging with candidates
+
+10. **Analytics & Reporting:**
+   - Time-to-hire metrics
+   - Source of hire (job boards, referrals)
+   - Application funnel (conversion rates)
+   - Interview-to-offer ratio
+   - Offer acceptance rate
+   - Recruiter performance
+   - Department hiring needs
+   - Export reports (CSV, PDF)
+
+11. **Advanced Features:**
+   - Applicant pool/talent database
+   - Duplicate applicant detection
+   - Automated screening (keywords, criteria)
+   - Browser extension for LinkedIn sourcing
+   - Referral program integration
+   - Compliance tracking (EEO, GDPR)
+   - Integration with job boards (Indeed, LinkedIn)
+
+${config.documentation ? `12. **Documentation:**
+   - User guide for recruiters
+   - Candidate user guide
+   - Admin setup guide
+   - Email template customization
+   - Analytics interpretation guide
+   - API documentation` : ''}
+
+**Deliverables:**
+- Complete recruitment system
+- Public job portal
+- Admin ATS interface
+- Interview scheduling system
+- Analytics dashboard
+${config.documentation ? '- Comprehensive documentation' : ''}`;
+            },
+            
+            'queue': function(config) {
+                return `Create a Queue Management System for task processing:
+
+**Backend Framework:** ${config.backend.replace('-', ' ').toUpperCase()}
+**Frontend Stack:** ${frontendVersions[config.frontend]}
+**Database:** ${config.database.replace('-', ' ').toUpperCase()}
+
+**Requirements:**
+
+1. **Database Schema:**
+   - queues: id, name, description, is_active, max_workers, retry_limit, created_at
+   - jobs: id, queue_id, job_type, payload, priority, status, attempts, max_retries, scheduled_at, started_at, completed_at, failed_at, error_message
+   - job_results: id, job_id, result_data, execution_time, created_at
+   - workers: id, worker_id, queue_id, status, current_job_id, last_heartbeat, started_at
+   - job_logs: id, job_id, level, message, timestamp
+
+2. **Queue Types:**
+   - Default queue (general tasks)
+   - High priority queue
+   - Low priority queue
+   - Scheduled/delayed jobs queue
+   - Failed jobs queue (dead letter)
+   - Custom named queues
+
+3. **Job Types:**
+   - Email sending
+   - File processing (CSV, images, documents)
+   - Report generation
+   - Data import/export
+   - API calls to external services
+   - Database cleanup tasks
+   - Custom user-defined jobs
+
+4. **Queue Features:**
+   - FIFO (First In, First Out) processing
+   - Priority-based processing (1-10)
+   - Delayed/scheduled jobs (run at specific time)
+   - Recurring jobs (cron-like scheduling)
+   - Job chaining (run job B after job A)
+   - Job batching (group related jobs)
+   - Retry with exponential backoff
+   - Job timeout handling
+   - Concurrency control (max workers)
+
+5. **Worker Management:**
+   - Multiple worker processes
+   - Worker pool management
+   - Worker health monitoring
+   - Auto-restart failed workers
+   - Graceful shutdown
+   - Worker scaling (add/remove workers)
+   - Worker assignment to specific queues
+   - Distributed workers (multiple servers)
+
+6. **Job Processing:**
+   - Job status tracking (pending, processing, completed, failed, retry)
+   - Progress updates (0-100%)
+   - Partial results storage
+   - Job cancellation
+   - Job pause/resume
+   - Execution time tracking
+   - Resource usage logging (CPU, memory)
+
+7. **API Endpoints:**
+   - POST /api/jobs - Create new job
+   - GET /api/jobs/:id - Get job status
+   - GET /api/jobs - List all jobs (with filters)
+   - DELETE /api/jobs/:id - Cancel job
+   - POST /api/jobs/:id/retry - Retry failed job
+   - GET /api/queues - List all queues
+   - POST /api/queues - Create queue
+   - GET /api/queues/:id/stats - Queue statistics
+   - GET /api/workers - List active workers
+   - POST /api/workers/scale - Scale workers up/down
+
+8. **Frontend Dashboard:**
+   - Queue overview (active, pending, failed counts)
+   - Job list with real-time updates
+   - Job detail view with logs
+   - Worker status monitoring
+   - Queue performance metrics
+   - Failed jobs management
+   - Retry/delete bulk actions
+   - Job creation form
+   - Real-time job progress bars
+   ${config.frontend.includes('react') || config.frontend.includes('vue') ? '- WebSocket for real-time updates' : ''}
+   ${config.frontend.includes('jquery') ? '- AJAX polling for updates' : ''}
+
+9. **Monitoring & Logging:**
+   - Job execution logs
+   - Error tracking and alerting
+   - Performance metrics (avg execution time)
+   - Queue depth monitoring
+   - Worker utilization stats
+   - Failed job analysis
+   - Alert on queue backlog
+   - Webhook notifications
+
+10. **Advanced Features:**
+   - Job dependencies (wait for other jobs)
+   - Job priority decay (older jobs get higher priority)
+   - Rate limiting (max jobs per minute)
+   - Job deduplication (prevent duplicates)
+   - Job result caching
+   - Automatic cleanup of old jobs
+   - Export job history
+   - Integration with monitoring tools (Prometheus)
+
+11. **Implementation Details:**
+   ${config.backend.includes('flask') || config.backend.includes('fastapi') ? '- Use RQ (Redis Queue) or Celery for job processing' : ''}
+   ${config.backend.includes('django') ? '- Use Django-Q or Celery for job processing' : ''}
+   ${config.backend.includes('streamlit') ? '- Use threading or multiprocessing for background jobs' : ''}
+   - Redis for queue storage (or database-backed)
+   - Background worker processes
+   - Heartbeat mechanism for worker health
+   - Pickle/JSON for payload serialization
+
+12. **Error Handling:**
+   - Automatic retries with backoff
+   - Dead letter queue for failed jobs
+   - Error classification (transient vs permanent)
+   - Error notifications (email, Slack)
+   - Manual retry option
+   - Error pattern detection
+
+${config.documentation ? `13. **Documentation:**
+   - Queue system architecture
+   - Job creation guide
+   - Worker deployment guide
+   - Monitoring and alerting setup
+   - API documentation
+   - Troubleshooting guide` : ''}
+
+**Deliverables:**
+- Complete queue management system
+- Worker management
+- Job monitoring dashboard
+- Real-time status updates
+- Error handling and retry logic
+${config.documentation ? '- Full documentation' : ''}`;
+            }
+        };
+        
+        // Form submission handler
+        $('#configForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const config = {
+                module: $('#moduleSelect').val(),
+                backend: $('#backendSelect').val(),
+                frontend: $('#frontendSelect').val(),
+                database: $('#databaseSelect').val(),
+                documentation: $('#documentationCheck').is(':checked')
+            };
+            
+            // Show loading spinner
+            $('#loadingSpinner').show();
+            $('#promptOutput').removeClass('show');
+            
+            // Simulate generation delay for better UX
+            setTimeout(function() {
+                const template = promptTemplates[config.module];
+                
+                if (!template) {
+                    alert('Error: Prompt template not found for this module.');
+                    $('#loadingSpinner').hide();
+                    return;
+                }
+                
+                const prompt = template(config);
+                
+                $('#promptContent').text(prompt);
+                $('#loadingSpinner').hide();
+                $('#promptOutput').addClass('show');
+                
+                // Scroll to output
+                $('html, body').animate({
+                    scrollTop: $('#promptOutput').offset().top - 20
+                }, 500);
+            }, 800);
+        });
+        
+        // Copy to clipboard
+        $('#copyBtn').on('click', function() {
+            const promptText = $('#promptContent').text();
+            
+            navigator.clipboard.writeText(promptText).then(function() {
+                $('#copyText').text('Copied!');
+                $('#copyBtn').addClass('copied');
+                
+                setTimeout(function() {
+                    $('#copyText').text('Copy');
+                    $('#copyBtn').removeClass('copied');
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy to clipboard. Please try manually selecting and copying the text.');
+            });
+        });
+        
+        // Download prompt
+        $('#downloadBtn').on('click', function() {
+            const promptText = $('#promptContent').text();
+            const module = $('#moduleSelect').val();
+            const blob = new Blob([promptText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${module}-prompt.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+        
+        // Clear output
+        $('#clearBtn').on('click', function() {
+            $('#promptOutput').removeClass('show');
+            $('html, body').animate({
+                scrollTop: 0
+            }, 500);
+        });
+    </script>
+</body>
+</html>

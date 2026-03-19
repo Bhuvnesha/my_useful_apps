@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Prompt Generator - PHP Application Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .module-counter {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .module-search {
+            flex: 1;
+            max-width: 300px;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+
+        .module-search:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .select-all-btn {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .select-all-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .module-category {
+            grid-column: 1 / -1;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 15px;
+            padding: 8px 12px;
+            background: #f8f9ff;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .checkbox-item.hidden {
+            display: none;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .radio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .radio-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .radio-item input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .output-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            border: 2px solid #667eea;
+            display: none;
+        }
+
+        .output-section.show {
+            display: block;
+        }
+
+        .output-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .prompt-box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .copy-btn {
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn.copied {
+            background: #2196F3;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .version-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪄 Magic Prompt Generator</h1>
+            <p>Build PHP Application Modules with Your Perfect Tech Stack</p>
+            <p style="margin-top: 10px; font-size: 0.95em; opacity: 0.85;">90+ Professional Modules Available</p>
+        </div>
+
+        <div class="content">
+            <!-- Module Selection -->
+            <div class="section">
+                <div class="section-title">Select Module(s)</div>
+                <div class="module-header">
+                    <div class="module-counter" id="module-counter">0 modules selected</div>
+                    <input type="text" class="module-search" id="module-search" placeholder="🔍 Search modules...">
+                    <button class="select-all-btn" onclick="toggleSelectAll()">Select All</button>
+                </div>
+                <div class="checkbox-grid" id="module-grid">
+                    <!-- Authentication & Authorization -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="single-auth" value="Single User Authentication">
+                        <label for="single-auth">Single User Auth</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="multi-auth" value="Multi User Authentication">
+                        <label for="multi-auth">Multi User Auth</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="2fa" value="Two Factor Authentication">
+                        <label for="2fa">Two Factor Auth</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="social-auth" value="Social Authentication">
+                        <label for="social-auth">Social Auth (OAuth)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="sso" value="Single Sign-On (SSO)">
+                        <label for="sso">SSO Integration</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="permissions" value="User Permissions">
+                        <label for="permissions">User Permissions</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="rbac" value="Role-Based Access Control">
+                        <label for="rbac">RBAC System</label>
+                    </div>
+                    
+                    <!-- Core CRUD & Data Management -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="crud" value="CRUD Operations">
+                        <label for="crud">CRUD Operations</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="advanced-search" value="Advanced Search & Filters">
+                        <label for="advanced-search">Advanced Search</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="export-import" value="Data Export/Import">
+                        <label for="export-import">Export/Import Data</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="bulk-operations" value="Bulk Operations">
+                        <label for="bulk-operations">Bulk Operations</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="audit-log" value="Audit Trail & Logging">
+                        <label for="audit-log">Audit Trail</label>
+                    </div>
+                    
+                    <!-- File & Media Management -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="file-upload" value="File Upload">
+                        <label for="file-upload">File Upload</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="media-library" value="Media Library">
+                        <label for="media-library">Media Library</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="image-editor" value="Image Editor">
+                        <label for="image-editor">Image Editor</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="document-mgmt" value="Document Management">
+                        <label for="document-mgmt">Document Management</label>
+                    </div>
+                    
+                    <!-- Content Management -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="cms" value="Content Management System">
+                        <label for="cms">CMS</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="blog" value="Blog System">
+                        <label for="blog">Blog System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="pages" value="Dynamic Pages">
+                        <label for="pages">Dynamic Pages</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="seo" value="SEO Management">
+                        <label for="seo">SEO Management</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="menu-mgmt" value="Menu Management System">
+                        <label for="menu-mgmt">Menu Management</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="widget-mgmt" value="Widget Management System">
+                        <label for="widget-mgmt">Widget Management</label>
+                    </div>
+                    
+                    <!-- E-commerce & Payment -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="ecommerce" value="E-commerce Module">
+                        <label for="ecommerce">E-commerce</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="shopping-cart" value="Shopping Cart">
+                        <label for="shopping-cart">Shopping Cart</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="payment-gateway" value="Payment Gateway">
+                        <label for="payment-gateway">Payment Gateway</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="invoice" value="Invoice Management">
+                        <label for="invoice">Invoice System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="subscription" value="Subscription Management">
+                        <label for="subscription">Subscriptions</label>
+                    </div>
+                    
+                    <!-- Communication -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="email" value="Email System">
+                        <label for="email">Email System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="notification" value="Notification System">
+                        <label for="notification">Notifications</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chat" value="Chat System">
+                        <label for="chat">Live Chat</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="messaging" value="Messaging System">
+                        <label for="messaging">Messaging</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="newsletter" value="Newsletter Management">
+                        <label for="newsletter">Newsletter</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="sms" value="SMS Integration">
+                        <label for="sms">SMS Gateway</label>
+                    </div>
+                    
+                    <!-- API & Integration -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="rest-api" value="REST API">
+                        <label for="rest-api">REST API</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="graphql" value="GraphQL API">
+                        <label for="graphql">GraphQL API</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="webhook" value="Webhook System">
+                        <label for="webhook">Webhooks</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="api-docs" value="API Documentation">
+                        <label for="api-docs">API Documentation</label>
+                    </div>
+                    
+                    <!-- Dashboard & Analytics -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="dashboard" value="Admin Dashboard">
+                        <label for="dashboard">Admin Dashboard</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="analytics" value="Analytics & Reports">
+                        <label for="analytics">Analytics</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="charts" value="Charts & Graphs">
+                        <label for="charts">Charts & Graphs</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="reports" value="Report Generator">
+                        <label for="reports">Report Generator</label>
+                    </div>
+                    
+                    <!-- Business Modules -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="recruitment" value="Recruitment Management System">
+                        <label for="recruitment">Recruitment System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="hrms" value="HR Management System">
+                        <label for="hrms">HRMS</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="crm" value="CRM System">
+                        <label for="crm">CRM</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="ticket" value="Ticket Management">
+                        <label for="ticket">Ticket System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="project-mgmt" value="Project Management">
+                        <label for="project-mgmt">Project Management</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="task-mgmt" value="Task Management">
+                        <label for="task-mgmt">Task Management</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="inventory" value="Inventory Management">
+                        <label for="inventory">Inventory System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="booking" value="Booking System">
+                        <label for="booking">Booking System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="appointment" value="Appointment Scheduling">
+                        <label for="appointment">Appointments</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="queue" value="Queue Management System">
+                        <label for="queue">Queue Management</label>
+                    </div>
+                    
+                    <!-- User Features -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="user-profile" value="User Profile Management">
+                        <label for="user-profile">User Profiles</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="settings" value="Settings Management">
+                        <label for="settings">Settings Module</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="activity-log" value="Activity Log">
+                        <label for="activity-log">Activity Log</label>
+                    </div>
+                    
+                    <!-- Advanced Features -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="multi-language" value="Multi-Language Support">
+                        <label for="multi-language">Multi-Language</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="multi-tenant" value="Multi-Tenant System">
+                        <label for="multi-tenant">Multi-Tenancy</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="caching" value="Caching System">
+                        <label for="caching">Caching Layer</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="search-engine" value="Full-Text Search">
+                        <label for="search-engine">Search Engine</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="backup" value="Backup & Restore">
+                        <label for="backup">Backup System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="scheduler" value="Task Scheduler">
+                        <label for="scheduler">Task Scheduler</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="version-control" value="Version Control">
+                        <label for="version-control">Version Control</label>
+                    </div>
+                    
+                    <!-- Social & Community -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="social-media" value="Social Media Integration">
+                        <label for="social-media">Social Media</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="forum" value="Forum System">
+                        <label for="forum">Forum</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="comments" value="Comments System">
+                        <label for="comments">Comments</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="rating-review" value="Rating & Review">
+                        <label for="rating-review">Ratings & Reviews</label>
+                    </div>
+                    
+                    <!-- Forms & Surveys -->
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="form-builder" value="Form Builder">
+                        <label for="form-builder">Form Builder</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="survey" value="Survey System">
+                        <label for="survey">Survey System</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="quiz" value="Quiz System">
+                        <label for="quiz">Quiz System</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backend Framework -->
+            <div class="section">
+                <div class="section-title">Backend Framework</div>
+                <div class="form-group">
+                    <label for="backend-framework">Select Framework</label>
+                    <select id="backend-framework">
+                        <option value="">-- Select Framework --</option>
+                        <option value="Laravel">Laravel</option>
+                        <option value="CodeIgniter">CodeIgniter</option>
+                    </select>
+                </div>
+                <div class="form-group" id="backend-version-container" style="display: none;">
+                    <label for="backend-version">Select Version</label>
+                    <select id="backend-version">
+                        <option value="">-- Select Version --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Frontend Stack -->
+            <div class="section">
+                <div class="section-title">Frontend Stack</div>
+                <div class="form-group">
+                    <label for="frontend-stack">Select Frontend Combination</label>
+                    <select id="frontend-stack">
+                        <option value="">-- Select Frontend Stack --</option>
+                        <option value="Bootstrap + jQuery">Bootstrap + jQuery</option>
+                        <option value="Tailwind CSS + jQuery">Tailwind CSS + jQuery</option>
+                        <option value="Bootstrap + React">Bootstrap + React</option>
+                        <option value="Bootstrap + Vue.js">Bootstrap + Vue.js</option>
+                        <option value="Tailwind CSS + React">Tailwind CSS + React</option>
+                        <option value="Tailwind CSS + Vue.js">Tailwind CSS + Vue.js</option>
+                        <option value="Bootstrap + Ant Design">Bootstrap + Ant Design</option>
+                        <option value="Tailwind CSS + Ant Design">Tailwind CSS + Ant Design</option>
+                    </select>
+                </div>
+                <div id="frontend-versions" style="display: none;">
+                    <div class="form-group">
+                        <label id="css-version-label">CSS Framework Version</label>
+                        <select id="css-version">
+                            <option value="">-- Select Version --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="js-version-label">JavaScript Library Version</label>
+                        <select id="js-version">
+                            <option value="">-- Select Version --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database -->
+            <div class="section">
+                <div class="section-title">Database</div>
+                <div class="form-group">
+                    <label for="database">Database Type</label>
+                    <select id="database">
+                        <option value="MySQL">MySQL</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="db-version">MySQL Version</label>
+                    <select id="db-version">
+                        <option value="">-- Select Version --</option>
+                        <option value="8.0">MySQL 8.0</option>
+                        <option value="5.7">MySQL 5.7</option>
+                        <option value="5.6">MySQL 5.6</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Documentation -->
+            <div class="section">
+                <div class="section-title">Documentation</div>
+                <div class="radio-grid">
+                    <div class="radio-item">
+                        <input type="radio" id="doc-yes" name="documentation" value="with" checked>
+                        <label for="doc-yes">With Documentation</label>
+                    </div>
+                    <div class="radio-item">
+                        <input type="radio" id="doc-no" name="documentation" value="without">
+                        <label for="doc-no">Without Documentation</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Requirements -->
+            <div class="section">
+                <div class="section-title">Additional Requirements (Optional)</div>
+                <div class="form-group">
+                    <label for="custom-requirements">Custom Requirements</label>
+                    <input type="text" id="custom-requirements" placeholder="e.g., Include email verification, API endpoints, etc.">
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="btn-container">
+                <button class="btn btn-primary" onclick="generatePrompt()">✨ Generate Magic Prompt</button>
+                <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+            </div>
+
+            <!-- Output Section -->
+            <div class="output-section" id="output-section">
+                <div class="output-title">📋 Your Generated Prompt</div>
+                <div class="prompt-box" id="prompt-output"></div>
+                <button class="copy-btn" onclick="copyPrompt()">📋 Copy Prompt</button>
+                <div class="note">
+                    <strong>💡 Tip:</strong> Copy this prompt and use it with AI assistants like ChatGPT, Claude, or other code generation tools to build your application module!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Module counter and search functionality
+        function updateModuleCounter() {
+            const count = document.querySelectorAll('#module-grid input[type="checkbox"]:checked').length;
+            document.getElementById('module-counter').textContent = `${count} module${count !== 1 ? 's' : ''} selected`;
+        }
+
+        function toggleSelectAll() {
+            const checkboxes = document.querySelectorAll('#module-grid input[type="checkbox"]:not(.hidden)');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            checkboxes.forEach(cb => {
+                if (!cb.closest('.checkbox-item').classList.contains('hidden')) {
+                    cb.checked = !allChecked;
+                }
+            });
+            updateModuleCounter();
+        }
+
+        function searchModules() {
+            const searchTerm = document.getElementById('module-search').value.toLowerCase();
+            const items = document.querySelectorAll('#module-grid .checkbox-item');
+            const categories = document.querySelectorAll('#module-grid .module-category');
+            
+            items.forEach(item => {
+                const label = item.querySelector('label').textContent.toLowerCase();
+                if (label.includes(searchTerm)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+
+            // Hide empty categories
+            categories.forEach(cat => {
+                const nextItems = [];
+                let next = cat.nextElementSibling;
+                while (next && !next.classList.contains('module-category')) {
+                    if (next.classList.contains('checkbox-item')) {
+                        nextItems.push(next);
+                    }
+                    next = next.nextElementSibling;
+                }
+                const hasVisibleItems = nextItems.some(item => !item.classList.contains('hidden'));
+                cat.style.display = hasVisibleItems ? 'block' : 'none';
+            });
+        }
+
+        // Initialize module search
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('module-search');
+            if (searchInput) {
+                searchInput.addEventListener('input', searchModules);
+            }
+
+            // Add change listeners to all checkboxes
+            document.querySelectorAll('#module-grid input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', updateModuleCounter);
+            });
+        });
+
+        // Version data
+        const versions = {
+            Laravel: ['11.x', '10.x', '9.x', '8.x', '7.x', '6.x'],
+            CodeIgniter: ['4.x', '3.x'],
+            Bootstrap: ['5.3', '5.2', '5.1', '5.0', '4.6'],
+            'Tailwind CSS': ['3.4', '3.3', '3.2', '3.1'],
+            jQuery: ['3.7', '3.6', '3.5'],
+            React: ['18.x', '17.x', '16.x'],
+            'Vue.js': ['3.x', '2.x'],
+            'Ant Design': ['5.x', '4.x']
+        };
+
+        // Update backend version dropdown
+        document.getElementById('backend-framework').addEventListener('change', function() {
+            const framework = this.value;
+            const versionSelect = document.getElementById('backend-version');
+            const versionContainer = document.getElementById('backend-version-container');
+            
+            if (framework) {
+                versionContainer.style.display = 'block';
+                versionSelect.innerHTML = '<option value="">-- Select Version --</option>';
+                versions[framework].forEach(version => {
+                    versionSelect.innerHTML += `<option value="${version}">${framework} ${version}</option>`;
+                });
+            } else {
+                versionContainer.style.display = 'none';
+            }
+        });
+
+        // Update frontend version dropdowns
+        document.getElementById('frontend-stack').addEventListener('change', function() {
+            const stack = this.value;
+            const versionsContainer = document.getElementById('frontend-versions');
+            const cssVersionSelect = document.getElementById('css-version');
+            const jsVersionSelect = document.getElementById('js-version');
+            const cssLabel = document.getElementById('css-version-label');
+            const jsLabel = document.getElementById('js-version-label');
+            
+            if (stack) {
+                versionsContainer.style.display = 'block';
+                const parts = stack.split(' + ');
+                const cssFramework = parts[0];
+                const jsLibrary = parts[1];
+                
+                // Update CSS framework versions
+                cssLabel.textContent = `${cssFramework} Version`;
+                cssVersionSelect.innerHTML = '<option value="">-- Select Version --</option>';
+                versions[cssFramework].forEach(version => {
+                    cssVersionSelect.innerHTML += `<option value="${version}">${cssFramework} ${version}</option>`;
+                });
+                
+                // Update JS library versions
+                jsLabel.textContent = `${jsLibrary} Version`;
+                jsVersionSelect.innerHTML = '<option value="">-- Select Version --</option>';
+                versions[jsLibrary].forEach(version => {
+                    jsVersionSelect.innerHTML += `<option value="${version}">${jsLibrary} ${version}</option>`;
+                });
+            } else {
+                versionsContainer.style.display = 'none';
+            }
+        });
+
+        function generatePrompt() {
+            // Get selected modules
+            const modules = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                modules.push(cb.value);
+            });
+
+            // Validation
+            if (modules.length === 0) {
+                alert('Please select at least one module!');
+                return;
+            }
+
+            const backendFramework = document.getElementById('backend-framework').value;
+            if (!backendFramework) {
+                alert('Please select a backend framework!');
+                return;
+            }
+
+            const backendVersion = document.getElementById('backend-version').value;
+            if (!backendVersion) {
+                alert('Please select a backend framework version!');
+                return;
+            }
+
+            const frontendStack = document.getElementById('frontend-stack').value;
+            if (!frontendStack) {
+                alert('Please select a frontend stack!');
+                return;
+            }
+
+            const cssVersion = document.getElementById('css-version').value;
+            const jsVersion = document.getElementById('js-version').value;
+            if (!cssVersion || !jsVersion) {
+                alert('Please select frontend framework versions!');
+                return;
+            }
+
+            const dbVersion = document.getElementById('db-version').value;
+            if (!dbVersion) {
+                alert('Please select a database version!');
+                return;
+            }
+
+            const documentation = document.querySelector('input[name="documentation"]:checked').value;
+            const customRequirements = document.getElementById('custom-requirements').value;
+
+            // Generate the prompt
+            let prompt = `Create a complete ${modules.join(', ')} module(s) for a web application with the following specifications:
+
+BACKEND FRAMEWORK:
+- Framework: ${backendFramework} ${backendVersion}
+- Follow ${backendFramework} best practices and conventions
+- Implement proper MVC architecture
+- Include validation and error handling
+- Use Eloquent ORM (for Laravel) / Query Builder (for CodeIgniter)
+
+FRONTEND STACK:
+- CSS Framework: ${frontendStack.split(' + ')[0]} ${cssVersion}
+- JavaScript Library: ${frontendStack.split(' + ')[1]} ${jsVersion}
+- Create responsive and mobile-friendly UI
+- Implement modern and clean design
+- Include proper form validation
+- Add loading states and user feedback
+
+DATABASE:
+- Database: MySQL ${dbVersion}
+- Design normalized database schema
+- Include migration files
+- Add necessary indexes for performance
+- Include seed data for testing
+
+MODULE REQUIREMENTS:
+${modules.map(module => `
+${module}:
+${getModuleRequirements(module)}`).join('\n')}
+
+CODE STRUCTURE:
+- Organize code following framework conventions
+- Create reusable components
+- Implement proper routing
+- Add middleware for authentication and authorization
+- Include API endpoints (RESTful)
+- Error handling and logging
+
+SECURITY:
+- CSRF protection
+- SQL injection prevention
+- XSS protection
+- Password hashing
+- Secure session management
+- Input sanitization and validation
+
+${documentation === 'with' ? `DOCUMENTATION:
+- Provide comprehensive README.md
+- Include setup instructions
+- Document API endpoints
+- Add inline code comments
+- Create user guide
+- Include database schema diagrams
+` : ''}${customRequirements ? `
+ADDITIONAL REQUIREMENTS:
+- ${customRequirements}
+` : ''}
+DELIVERABLES:
+- Complete source code
+- Database migration files
+- Configuration files
+- Frontend assets (CSS, JS)
+- ${documentation === 'with' ? 'Complete documentation\n- ' : ''}Installation guide
+
+Please provide clean, well-structured, and production-ready code with proper comments and following industry best practices.`;
+
+            // Display the prompt
+            document.getElementById('prompt-output').textContent = prompt;
+            document.getElementById('output-section').classList.add('show');
+            
+            // Scroll to output
+            document.getElementById('output-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getModuleRequirements(module) {
+            const requirements = {
+                // Authentication & Authorization
+                'Single User Authentication': '  - Login and registration\n  - Password reset functionality\n  - Remember me option\n  - Session management\n  - Logout functionality',
+                'Multi User Authentication': '  - Role-based authentication\n  - User registration with role assignment\n  - Login with role validation\n  - Password reset for all user types\n  - Dashboard for different user roles',
+                'Two Factor Authentication': '  - TOTP-based 2FA\n  - QR code generation\n  - Backup codes\n  - 2FA enable/disable\n  - SMS or email OTP option',
+                'Social Authentication': '  - Google, Facebook, Twitter OAuth\n  - Social profile linking\n  - Account merging\n  - Social profile data sync\n  - Disconnect social accounts',
+                'Single Sign-On (SSO)': '  - SAML 2.0 integration\n  - OAuth 2.0 support\n  - Identity provider setup\n  - Session synchronization\n  - Auto-login capability',
+                'User Permissions': '  - Role and permission management\n  - Assign permissions to roles\n  - Middleware for permission checking\n  - Dynamic permission-based UI\n  - Permission CRUD operations',
+                'Role-Based Access Control': '  - Hierarchical role structure\n  - Role inheritance\n  - Permission matrix\n  - Custom role creation\n  - Role assignment to users',
+                
+                // Core CRUD & Data Management
+                'CRUD Operations': '  - Create, Read, Update, Delete functionality\n  - Data tables with pagination, sorting, and filtering\n  - Form validation\n  - Success/error notifications',
+                'Advanced Search & Filters': '  - Multi-field search\n  - Advanced filter options\n  - Save search criteria\n  - Export search results\n  - Search suggestions',
+                'Data Export/Import': '  - Export to CSV, Excel, PDF\n  - Import from CSV, Excel\n  - Data validation on import\n  - Bulk import with preview\n  - Error handling and reporting',
+                'Bulk Operations': '  - Select multiple records\n  - Bulk delete, update, export\n  - Batch processing\n  - Progress tracking\n  - Rollback capability',
+                'Audit Trail & Logging': '  - Track all data changes\n  - User activity logging\n  - Timestamp and user info\n  - View change history\n  - Restore previous versions',
+                
+                // File & Media Management
+                'File Upload': '  - Multiple file upload support\n  - File type validation\n  - File size restrictions\n  - Preview functionality\n  - Storage management\n  - Delete uploaded files',
+                'Media Library': '  - Organize files in folders\n  - Image thumbnails\n  - Search and filter media\n  - Bulk upload and delete\n  - File metadata management',
+                'Image Editor': '  - Crop, resize, rotate images\n  - Filters and adjustments\n  - Image compression\n  - Multiple format support\n  - Save edited versions',
+                'Document Management': '  - Version control for documents\n  - Document categorization\n  - Access control per document\n  - Document preview\n  - Metadata and tags',
+                
+                // Content Management
+                'Content Management System': '  - Page builder interface\n  - Template management\n  - Content versioning\n  - Draft and publish workflow\n  - Media integration',
+                'Blog System': '  - Post creation and editing\n  - Categories and tags\n  - Featured images\n  - Comments management\n  - SEO optimization',
+                'Dynamic Pages': '  - Create custom pages\n  - Page templates\n  - URL slug management\n  - Meta tags configuration\n  - Page hierarchy',
+                'SEO Management': '  - Meta title and description\n  - Keyword management\n  - Sitemap generation\n  - Robots.txt management\n  - Schema markup',
+                'Menu Management System': '  - Dynamic menu creation\n  - Nested menu support\n  - Drag and drop ordering\n  - Menu item CRUD\n  - Active/inactive status\n  - Icon support',
+                'Widget Management System': '  - Widget creation and configuration\n  - Drag and drop widget placement\n  - Widget settings management\n  - Widget preview\n  - Enable/disable widgets',
+                
+                // E-commerce & Payment
+                'E-commerce Module': '  - Product catalog\n  - Inventory management\n  - Order processing\n  - Customer management\n  - Sales reports',
+                'Shopping Cart': '  - Add/remove items\n  - Update quantities\n  - Cart persistence\n  - Coupon codes\n  - Cart summary',
+                'Payment Gateway': '  - Stripe, PayPal integration\n  - Multiple payment methods\n  - Secure payment processing\n  - Transaction history\n  - Refund management',
+                'Invoice Management': '  - Generate invoices\n  - Invoice templates\n  - PDF generation\n  - Email invoices\n  - Payment tracking',
+                'Subscription Management': '  - Recurring billing\n  - Plan management\n  - Upgrade/downgrade\n  - Trial periods\n  - Subscription analytics',
+                
+                // Communication
+                'Email System': '  - Email templates\n  - SMTP configuration\n  - Email queue\n  - Send mass emails\n  - Email logs',
+                'Notification System': '  - Push notifications\n  - Email notifications\n  - In-app notifications\n  - Notification preferences\n  - Notification center',
+                'Chat System': '  - Real-time messaging\n  - Online status\n  - Typing indicators\n  - File sharing\n  - Chat history',
+                'Messaging System': '  - Private messaging\n  - Group conversations\n  - Message attachments\n  - Read receipts\n  - Message search',
+                'Newsletter Management': '  - Subscriber management\n  - Email campaigns\n  - Template builder\n  - Campaign analytics\n  - Unsubscribe handling',
+                'SMS Integration': '  - SMS gateway integration\n  - Send bulk SMS\n  - SMS templates\n  - Delivery reports\n  - SMS scheduling',
+                
+                // API & Integration
+                'REST API': '  - RESTful endpoints\n  - JWT authentication\n  - Request/response formatting\n  - Rate limiting\n  - API versioning',
+                'GraphQL API': '  - GraphQL schema\n  - Queries and mutations\n  - Subscriptions support\n  - Authentication\n  - Error handling',
+                'Webhook System': '  - Webhook endpoints\n  - Event triggers\n  - Payload customization\n  - Retry logic\n  - Webhook logs',
+                'API Documentation': '  - Swagger/OpenAPI docs\n  - Interactive API explorer\n  - Code examples\n  - Authentication guide\n  - Versioning info',
+                
+                // Dashboard & Analytics
+                'Admin Dashboard': '  - Overview statistics\n  - Recent activity\n  - Quick actions\n  - Customizable widgets\n  - User analytics',
+                'Analytics & Reports': '  - Generate custom reports\n  - Data visualization\n  - Export reports\n  - Scheduled reports\n  - Comparative analysis',
+                'Charts & Graphs': '  - Line, bar, pie charts\n  - Real-time data updates\n  - Interactive charts\n  - Multiple chart libraries\n  - Export chart images',
+                'Report Generator': '  - Custom report builder\n  - Report templates\n  - Filters and parameters\n  - PDF/Excel export\n  - Automated reports',
+                
+                // Business Modules
+                'Recruitment Management System': '  - Job posting management\n  - Application tracking\n  - Candidate database\n  - Resume upload and parsing\n  - Interview scheduling\n  - Status workflow',
+                'HR Management System': '  - Employee management\n  - Leave management\n  - Attendance tracking\n  - Payroll integration\n  - Performance reviews',
+                'CRM System': '  - Contact management\n  - Lead tracking\n  - Sales pipeline\n  - Activity logging\n  - Customer communication',
+                'Ticket Management': '  - Create and assign tickets\n  - Priority and status\n  - Ticket categories\n  - Response templates\n  - SLA tracking',
+                'Project Management': '  - Project creation\n  - Task assignments\n  - Milestone tracking\n  - Gantt charts\n  - Time tracking',
+                'Task Management': '  - Create tasks\n  - Assign to users\n  - Due dates and priorities\n  - Task dependencies\n  - Progress tracking',
+                'Inventory Management': '  - Stock tracking\n  - Low stock alerts\n  - Product categories\n  - Supplier management\n  - Stock reports',
+                'Booking System': '  - Availability calendar\n  - Booking creation\n  - Payment integration\n  - Confirmation emails\n  - Cancellation handling',
+                'Appointment Scheduling': '  - Calendar integration\n  - Time slot management\n  - Reminders\n  - Rescheduling\n  - Availability settings',
+                'Queue Management System': '  - Queue creation and management\n  - Token generation\n  - Real-time status updates\n  - Queue display board\n  - Admin control panel\n  - Notifications',
+                
+                // User Features
+                'User Profile Management': '  - Profile editing\n  - Avatar upload\n  - Privacy settings\n  - Account deletion\n  - Profile completion',
+                'Settings Management': '  - System configuration\n  - User preferences\n  - Email settings\n  - Notification settings\n  - Theme customization',
+                'Activity Log': '  - User activity tracking\n  - Login history\n  - Action timestamps\n  - IP address logging\n  - Activity filtering',
+                
+                // Advanced Features
+                'Multi-Language Support': '  - Language switcher\n  - Translation management\n  - RTL support\n  - Locale detection\n  - Translation files',
+                'Multi-Tenant System': '  - Tenant isolation\n  - Subdomain/domain routing\n  - Tenant-specific data\n  - Tenant administration\n  - Resource allocation',
+                'Caching System': '  - Redis/Memcached integration\n  - Cache strategies\n  - Cache invalidation\n  - Query caching\n  - Performance optimization',
+                'Full-Text Search': '  - Elasticsearch integration\n  - Search indexing\n  - Faceted search\n  - Search suggestions\n  - Relevance scoring',
+                'Backup & Restore': '  - Automated backups\n  - Manual backup trigger\n  - Restore functionality\n  - Backup scheduling\n  - Cloud storage integration',
+                'Task Scheduler': '  - Cron job management\n  - Scheduled tasks\n  - Task monitoring\n  - Error notifications\n  - Execution logs',
+                'Version Control': '  - Content versioning\n  - Diff comparison\n  - Rollback capability\n  - Version history\n  - Change tracking',
+                
+                // Social & Community
+                'Social Media Integration': '  - Share buttons\n  - Social login\n  - Auto-posting\n  - Social feeds\n  - Analytics tracking',
+                'Forum System': '  - Create categories and topics\n  - Post and reply\n  - User reputation\n  - Moderation tools\n  - Search functionality',
+                'Comments System': '  - Nested comments\n  - Comment moderation\n  - Like/dislike\n  - Spam filtering\n  - Email notifications',
+                'Rating & Review': '  - Star ratings\n  - Written reviews\n  - Review moderation\n  - Rating aggregation\n  - Helpful votes',
+                
+                // Forms & Surveys
+                'Form Builder': '  - Drag and drop form builder\n  - Multiple field types\n  - Conditional logic\n  - Form validation\n  - Submission management',
+                'Survey System': '  - Create surveys\n  - Multiple question types\n  - Survey logic/branching\n  - Response collection\n  - Analytics and reports',
+                'Quiz System': '  - Create quizzes\n  - Question bank\n  - Auto-grading\n  - Time limits\n  - Result tracking'
+            };
+            return requirements[module] || '  - Complete implementation';
+        }
+
+        function copyPrompt() {
+            const promptText = document.getElementById('prompt-output').textContent;
+            navigator.clipboard.writeText(promptText).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('backend-framework').value = '';
+            document.getElementById('backend-version-container').style.display = 'none';
+            document.getElementById('frontend-stack').value = '';
+            document.getElementById('frontend-versions').style.display = 'none';
+            document.getElementById('db-version').value = '';
+            document.getElementById('doc-yes').checked = true;
+            document.getElementById('custom-requirements').value = '';
+            document.getElementById('output-section').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

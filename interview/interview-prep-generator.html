@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterviewForge — AI Question Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c6aff;
+    --accent2: #ff6a7c;
+    --accent3: #6affd4;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --card: #13131f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(124,106,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,255,0.08) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-badge {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 0 30px rgba(124,106,255,0.4);
+  }
+
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .header-text p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Style selector */
+  .style-selector {
+    margin-bottom: 32px;
+  }
+
+  .style-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .style-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .style-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  .style-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .style-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(124,106,255,0.4);
+  }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-full { grid-column: 1 / -1; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  input, textarea, select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,255,0.15);
+  }
+
+  textarea { min-height: 90px; }
+
+  /* Generate button */
+  .generate-btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent) 0%, #9c7aff 100%);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(124,106,255,0.5);
+  }
+
+  .generate-btn:active { transform: translateY(0); }
+
+  .generate-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    100% { transform: translateX(100%); }
+  }
+
+  /* Loading */
+  .loading-state {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .loading-state.visible { display: block; }
+
+  .loading-orb {
+    width: 60px; height: 60px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent), var(--accent2), var(--accent3), var(--accent));
+    animation: spin 1.2s linear infinite;
+    position: relative;
+  }
+
+  .loading-orb::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Results */
+  .results {
+    display: none;
+    margin-top: 40px;
+  }
+
+  .results.visible { display: block; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .results-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .results-meta {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .copy-all-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .copy-all-btn:hover {
+    border-color: var(--accent3);
+    color: var(--accent3);
+  }
+
+  /* Category sections */
+  .category-section {
+    margin-bottom: 32px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    overflow: hidden;
+    animation: fadeSlideIn 0.4s ease both;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .category-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .category-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .cat-behavioral .category-icon { background: rgba(255,106,124,0.15); }
+  .cat-technical .category-icon { background: rgba(106,255,212,0.15); }
+  .cat-practical .category-icon { background: rgba(124,106,255,0.15); }
+  .cat-situational .category-icon { background: rgba(255,198,106,0.15); }
+  .cat-tips .category-icon { background: rgba(106,180,255,0.15); }
+
+  .category-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #fff;
+  }
+
+  .category-count {
+    margin-left: auto;
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--border);
+    color: var(--muted);
+  }
+
+  /* Question items */
+  .questions-list {
+    padding: 8px 0;
+  }
+
+  .question-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: background 0.15s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .question-item:last-child { border-bottom: none; }
+  .question-item:hover { background: rgba(255,255,255,0.02); }
+
+  .q-num {
+    font-size: 0.65rem;
+    color: var(--muted);
+    padding-top: 2px;
+    flex-shrink: 0;
+    width: 20px;
+    font-weight: 500;
+  }
+
+  .cat-behavioral .q-num { color: var(--accent2); }
+  .cat-technical .q-num { color: var(--accent3); }
+  .cat-practical .q-num { color: var(--accent); }
+  .cat-situational .q-num { color: #ffc66a; }
+  .cat-tips .q-num { color: #6ab4ff; }
+
+  .q-text {
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .q-copy {
+    opacity: 0;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+    cursor: pointer;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+
+  .question-item:hover .q-copy { opacity: 1; }
+  .q-copy:hover { color: var(--accent3) !important; }
+
+  /* Tip items have different styling */
+  .tip-item {
+    padding: 12px 20px 12px 54px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    position: relative;
+  }
+
+  .tip-item::before {
+    content: '→';
+    position: absolute;
+    left: 32px;
+    color: #6ab4ff;
+  }
+
+  .tip-item:last-child { border-bottom: none; }
+
+  /* Error state */
+  .error-state {
+    display: none;
+    padding: 24px;
+    border-radius: 10px;
+    background: rgba(255,106,124,0.08);
+    border: 1px solid rgba(255,106,124,0.25);
+    color: var(--accent2);
+    font-size: 0.82rem;
+    margin-top: 20px;
+    line-height: 1.6;
+  }
+
+  .error-state.visible { display: block; }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-badge">⚡</div>
+    <div class="header-text">
+      <h1>InterviewForge</h1>
+      <p>AI-powered interview preparation generator</p>
+    </div>
+  </header>
+
+  <!-- Model Style Selector -->
+  <div class="style-selector">
+    <div class="style-label">Generation Style</div>
+    <div class="style-pills">
+      <div class="style-pill active" data-style="comprehensive">🎯 Comprehensive</div>
+      <div class="style-pill" data-style="technical">⚙️ Deep Technical</div>
+      <div class="style-pill" data-style="behavioral">🧠 Behavioral Focus</div>
+      <div class="style-pill" data-style="startup">🚀 Startup Mode</div>
+      <div class="style-pill" data-style="senior">👑 Senior-Level</div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-grid">
+    <div class="field">
+      <label>Company Name</label>
+      <input type="text" id="company" placeholder="e.g. Google, Stripe, OpenAI" />
+    </div>
+    <div class="field">
+      <label>Role / Job Title</label>
+      <input type="text" id="role" placeholder="e.g. Senior Frontend Engineer" />
+    </div>
+    <div class="field form-full">
+      <label>Job Description</label>
+      <textarea id="jobDesc" placeholder="Paste the job description here — the more detail, the better the questions..."></textarea>
+    </div>
+    <div class="field form-full">
+      <label>Required Skills & Technologies</label>
+      <textarea id="skills" placeholder="e.g. React, TypeScript, GraphQL, System Design, AWS, CI/CD..." style="min-height:70px"></textarea>
+    </div>
+    <div class="field">
+      <label>Experience Level</label>
+      <select id="level">
+        <option value="junior">Junior (0–2 yrs)</option>
+        <option value="mid" selected>Mid-level (2–5 yrs)</option>
+        <option value="senior">Senior (5–8 yrs)</option>
+        <option value="staff">Staff / Principal (8+ yrs)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Interview Round</label>
+      <select id="round">
+        <option value="all" selected>All rounds</option>
+        <option value="screening">Phone Screening</option>
+        <option value="technical">Technical Round</option>
+        <option value="system">System Design</option>
+        <option value="behavioral">Behavioral / HR</option>
+        <option value="final">Final / Offer Round</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="generate-btn" id="generateBtn" onclick="generateQuestions()">
+    <div class="btn-shimmer"></div>
+    ✦ Generate Interview Questions
+  </button>
+
+  <!-- Loading -->
+  <div class="loading-state" id="loadingState">
+    <div class="loading-orb"></div>
+    <div class="loading-text" id="loadingText">Forging your questions...</div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-state" id="errorState"></div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="results-header">
+      <div>
+        <div class="results-title">Interview Preparation Kit</div>
+        <div class="results-meta" id="resultsMeta"></div>
+      </div>
+      <button class="copy-all-btn" onclick="copyAll()">⎘ Copy All</button>
+    </div>
+    <div id="resultsContent"></div>
+  </div>
+
+</div>
+
+<script>
+let currentStyle = 'comprehensive';
+let lastGeneratedText = '';
+
+// Style pill selection
+document.querySelectorAll('.style-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentStyle = pill.dataset.style;
+  });
+});
+
+const stylePrompts = {
+  comprehensive: `Generate a comprehensive, well-rounded set of interview preparation questions covering behavioral, technical, practical, and situational aspects.`,
+  technical: `Focus heavily on deep technical questions, coding challenges, architecture decisions, and hands-on implementation questions. Include algorithmic thinking.`,
+  behavioral: `Emphasize behavioral questions using STAR method, cultural fit, leadership, collaboration, conflict resolution, and values alignment.`,
+  startup: `Tailor for a startup environment: ownership mindset, wearing multiple hats, ambiguity tolerance, speed vs quality tradeoffs, direct business impact.`,
+  senior: `Craft senior and staff-level questions: system design at scale, cross-team influence, mentoring philosophy, technical strategy, incident management, org impact.`
+};
+
+const loadingMessages = [
+  "Forging your questions...",
+  "Analyzing the role...",
+  "Crafting technical challenges...",
+  "Brewing behavioral questions...",
+  "Sharpening the final set..."
+];
+
+function generateQuestions() {
+  const company = document.getElementById('company').value.trim();
+  const role = document.getElementById('role').value.trim();
+  const jobDesc = document.getElementById('jobDesc').value.trim();
+  const skills = document.getElementById('skills').value.trim();
+  const level = document.getElementById('level').value;
+  const round = document.getElementById('round').value;
+
+  if (!company || !role) {
+    alert('Please fill in at least the Company Name and Role.');
+    return;
+  }
+
+  // UI states
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('loadingState').classList.add('visible');
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('errorState').classList.remove('visible');
+
+  // Rotate loading messages
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadingMessages.length;
+    document.getElementById('loadingText').textContent = loadingMessages[msgIdx];
+  }, 1800);
+
+  const styleInstruction = stylePrompts[currentStyle];
+  const levelMap = { junior: 'Junior (0-2 years)', mid: 'Mid-level (2-5 years)', senior: 'Senior (5-8 years)', staff: 'Staff/Principal (8+ years)' };
+  const roundMap = { all: 'All interview rounds', screening: 'Phone Screening', technical: 'Technical Interview', system: 'System Design Round', behavioral: 'Behavioral/HR Round', final: 'Final/Offer Round' };
+
+  const prompt = `You are an expert interview coach and technical recruiter. ${styleInstruction}
+
+CONTEXT:
+- Company: ${company}
+- Role: ${role}
+- Experience Level: ${levelMap[level]}
+- Interview Round: ${roundMap[round]}
+${jobDesc ? `- Job Description: ${jobDesc}` : ''}
+${skills ? `- Required Skills: ${skills}` : ''}
+
+Generate interview preparation content in this EXACT JSON format (no markdown, just raw JSON):
+{
+  "behavioral": [
+    "Question 1",
+    "Question 2",
+    "Question 3",
+    "Question 4",
+    "Question 5"
+  ],
+  "technical": [
+    "Question 1",
+    "Question 2",
+    "Question 3",
+    "Question 4",
+    "Question 5"
+  ],
+  "practical": [
+    "Question 1",
+    "Question 2",
+    "Question 3"
+  ],
+  "situational": [
+    "Question 1",
+    "Question 2",
+    "Question 3"
+  ],
+  "tips": [
+    "Tip 1",
+    "Tip 2",
+    "Tip 3",
+    "Tip 4"
+  ]
+}
+
+Rules:
+- Behavioral: Soft skills, STAR-method scenarios, past experiences
+- Technical: Role-specific, skill-based, conceptual depth questions
+- Practical: Hands-on tasks, code exercises, live demos they might assign
+- Situational: Hypothetical on-the-job scenarios, decision-making
+- Tips: Insider preparation advice specific to this company and role
+- Make ALL questions highly specific to the company "${company}" and role "${role}"
+- Vary difficulty appropriately for ${levelMap[level]}
+- Output ONLY valid JSON, no other text`;
+
+  fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    clearInterval(msgInterval);
+    document.getElementById('loadingState').classList.remove('visible');
+    document.getElementById('generateBtn').disabled = false;
+
+    const rawText = data.content?.map(c => c.text || '').join('') || '';
+    
+    // Extract JSON
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Could not parse response. Please try again.');
+
+    const parsed = JSON.parse(jsonMatch[0]);
+    lastGeneratedText = rawText;
+    renderResults(parsed, company, role, level, round);
+  })
+  .catch(err => {
+    clearInterval(msgInterval);
+    document.getElementById('loadingState').classList.remove('visible');
+    document.getElementById('generateBtn').disabled = false;
+    document.getElementById('errorState').textContent = '⚠ ' + (err.message || 'Something went wrong. Please try again.');
+    document.getElementById('errorState').classList.add('visible');
+  });
+}
+
+function renderResults(data, company, role, level, round) {
+  const levelMap = { junior: 'Junior', mid: 'Mid-level', senior: 'Senior', staff: 'Staff/Principal' };
+  document.getElementById('resultsMeta').textContent = `${company} · ${role} · ${levelMap[level]}`;
+
+  const sections = [
+    { key: 'behavioral', label: 'Behavioral Questions', icon: '🧠', cls: 'cat-behavioral' },
+    { key: 'technical', label: 'Technical Questions', icon: '⚙️', cls: 'cat-technical' },
+    { key: 'practical', label: 'Practical / Hands-On Challenges', icon: '💻', cls: 'cat-practical' },
+    { key: 'situational', label: 'Situational Questions', icon: '🎭', cls: 'cat-situational' },
+    { key: 'tips', label: 'Insider Preparation Tips', icon: '✦', cls: 'cat-tips' }
+  ];
+
+  let html = '';
+  let delay = 0;
+
+  sections.forEach(sec => {
+    const items = data[sec.key];
+    if (!items || !items.length) return;
+
+    const isTips = sec.key === 'tips';
+    
+    html += `<div class="category-section ${sec.cls}" style="animation-delay:${delay}ms">
+      <div class="category-header">
+        <div class="category-icon">${sec.icon}</div>
+        <div class="category-title">${sec.label}</div>
+        <div class="category-count">${items.length}</div>
+      </div>
+      <div class="questions-list">`;
+
+    items.forEach((item, i) => {
+      if (isTips) {
+        html += `<div class="tip-item">${item}</div>`;
+      } else {
+        html += `<div class="question-item" onclick="copyItem(this)">
+          <div class="q-num">${String(i+1).padStart(2,'0')}</div>
+          <div class="q-text">${item}</div>
+          <div class="q-copy" title="Copy">⎘</div>
+        </div>`;
+      }
+    });
+
+    html += `</div></div>`;
+    delay += 80;
+  });
+
+  document.getElementById('resultsContent').innerHTML = html;
+  document.getElementById('results').classList.add('visible');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyItem(el) {
+  const text = el.querySelector('.q-text')?.textContent || '';
+  navigator.clipboard.writeText(text).then(() => {
+    const icon = el.querySelector('.q-copy');
+    const orig = icon.textContent;
+    icon.textContent = '✓';
+    icon.style.color = 'var(--accent3)';
+    setTimeout(() => { icon.textContent = orig; icon.style.color = ''; }, 1200);
+  });
+}
+
+function copyAll() {
+  const sections = document.querySelectorAll('.category-section');
+  let text = 'INTERVIEW PREPARATION KIT\n' + '='.repeat(40) + '\n\n';
+  
+  sections.forEach(sec => {
+    const title = sec.querySelector('.category-title')?.textContent || '';
+    text += `\n${title.toUpperCase()}\n${'-'.repeat(title.length)}\n`;
+    sec.querySelectorAll('.q-text').forEach((q, i) => {
+      text += `${i+1}. ${q.textContent}\n`;
+    });
+    sec.querySelectorAll('.tip-item').forEach((t, i) => {
+      text += `→ ${t.textContent}\n`;
+    });
+    text += '\n';
+  });
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-all-btn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.style.color = 'var(--accent3)';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2000);
+  });
+}
+
+// Allow Enter in inputs to trigger generation
+document.querySelectorAll('input').forEach(el => {
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter') generateQuestions();
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instant Cover Letter Generator - LinkedIn Easy Apply</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0077B5 0%, #00A0DC 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #0077B5;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #0077B5;
+        }
+        
+        .instructions h2 {
+            color: #0077B5;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 25px;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #0077B5;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(135deg, #0077B5 0%, #00A0DC 100%);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-generate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 119, 181, 0.3);
+        }
+        
+        .output-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #0077B5;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .output-section.active {
+            display: block;
+        }
+        
+        .output-section h2 {
+            color: #0077B5;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .cover-letter-output {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.05em;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .btn-copy {
+            background: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 15px;
+            transition: background 0.3s;
+        }
+        
+        .btn-copy:hover {
+            background: #218838;
+        }
+        
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .success-message.active {
+            display: block;
+        }
+        
+        .templates-section {
+            background: #fff3cd;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .templates-section h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        
+        .template-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .template-card:hover {
+            border-color: #0077B5;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .template-card h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .template-card p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #0077B5 0%, #00A0DC 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Instant Cover Letter Generator</h1>
+        <p class="subtitle">Create Personalized LinkedIn Cover Letters in 30 Seconds</p>
+        
+        <div class="quick-stats">
+            <div class="stat-box">
+                <div class="stat-number">30s</div>
+                <div class="stat-label">Per Application</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">20+</div>
+                <div class="stat-label">Daily Applications</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">5x</div>
+                <div class="stat-label">Faster Process</div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>🎯 How to Use This Tool:</h2>
+            <ol>
+                <li><strong>Enter Job Details:</strong> Copy company name and job title from LinkedIn</li>
+                <li><strong>Select Template:</strong> Choose the tone that matches the company culture</li>
+                <li><strong>Generate:</strong> Click generate to create your personalized cover letter</li>
+                <li><strong>Copy & Paste:</strong> One-click copy to clipboard, paste into LinkedIn</li>
+                <li><strong>Apply:</strong> Submit your application in under 1 minute!</li>
+            </ol>
+        </div>
+        
+        <div class="templates-section">
+            <h3>📝 Choose Your Template Style:</h3>
+            
+            <div class="template-card" onclick="selectTemplate('professional')">
+                <h4>🏢 Professional & Technical (Recommended for Large Companies)</h4>
+                <p>Best for: TCS, Infosys, Wipro, Accenture, Tech Giants. Emphasizes technical skills, years of experience, and measurable achievements.</p>
+            </div>
+            
+            <div class="template-card" onclick="selectTemplate('enthusiastic')">
+                <h4>🚀 Enthusiastic & Growth-Focused (Startups)</h4>
+                <p>Best for: Startups, Product Companies, Innovative Tech Firms. Shows excitement, adaptability, and eagerness to contribute.</p>
+            </div>
+            
+            <div class="template-card" onclick="selectTemplate('results')">
+                <h4>📊 Results-Driven & Impact-Focused (Product Companies)</h4>
+                <p>Best for: Product-based companies, Scale-ups. Highlights specific achievements, efficiency gains, and business impact.</p>
+            </div>
+            
+            <div class="template-card" onclick="selectTemplate('concise')">
+                <h4>⚡ Concise & Direct (Busy Recruiters)</h4>
+                <p>Best for: High-volume recruiters, Quick applications. Gets straight to the point with key qualifications.</p>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h2 style="margin-bottom: 25px; color: #0077B5;">Enter Job Details:</h2>
+            
+            <div class="form-group">
+                <label>Company Name *</label>
+                <input type="text" id="companyName" placeholder="e.g., Nextbrain Technologies" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Job Title *</label>
+                <input type="text" id="jobTitle" placeholder="e.g., Senior Laravel Developer" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Template Style *</label>
+                <select id="templateStyle" required>
+                    <option value="">-- Select Template Style --</option>
+                    <option value="professional">Professional & Technical</option>
+                    <option value="enthusiastic">Enthusiastic & Growth-Focused</option>
+                    <option value="results">Results-Driven & Impact-Focused</option>
+                    <option value="concise">Concise & Direct</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Specific Skills to Highlight (Optional)</label>
+                <input type="text" id="specificSkills" placeholder="e.g., Laravel 10, Microservices, Docker">
+            </div>
+            
+            <div class="form-group">
+                <label>Additional Note (Optional)</label>
+                <textarea id="additionalNote" placeholder="Any specific achievement or reason why you're interested in this role..."></textarea>
+            </div>
+            
+            <button class="btn-generate" onclick="generateCoverLetter()">🚀 Generate Cover Letter</button>
+        </div>
+        
+        <div class="output-section" id="outputSection">
+            <div class="success-message" id="successMessage">
+                ✅ Cover Letter Generated Successfully!
+            </div>
+            
+            <h2>Your Personalized Cover Letter:</h2>
+            <div class="cover-letter-output" id="coverLetterOutput"></div>
+            
+            <div>
+                <button class="btn-copy" onclick="copyCoverLetter()">📋 Copy to Clipboard</button>
+                <button class="btn-reset" onclick="resetForm()">🔄 Generate Another</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function selectTemplate(templateType) {
+            document.getElementById('templateStyle').value = templateType;
+            // Highlight selected card
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.style.borderColor = 'transparent';
+            });
+            event.currentTarget.style.borderColor = '#0077B5';
+        }
+        
+        function generateCoverLetter() {
+            const companyName = document.getElementById('companyName').value.trim();
+            const jobTitle = document.getElementById('jobTitle').value.trim();
+            const templateStyle = document.getElementById('templateStyle').value;
+            const specificSkills = document.getElementById('specificSkills').value.trim();
+            const additionalNote = document.getElementById('additionalNote').value.trim();
+            
+            if (!companyName || !jobTitle || !templateStyle) {
+                alert('Please fill in Company Name, Job Title, and select a Template Style');
+                return;
+            }
+            
+            let coverLetter = '';
+            
+            // Generate based on template
+            switch(templateStyle) {
+                case 'professional':
+                    coverLetter = generateProfessionalTemplate(companyName, jobTitle, specificSkills, additionalNote);
+                    break;
+                case 'enthusiastic':
+                    coverLetter = generateEnthusiasticTemplate(companyName, jobTitle, specificSkills, additionalNote);
+                    break;
+                case 'results':
+                    coverLetter = generateResultsTemplate(companyName, jobTitle, specificSkills, additionalNote);
+                    break;
+                case 'concise':
+                    coverLetter = generateConciseTemplate(companyName, jobTitle, specificSkills, additionalNote);
+                    break;
+            }
+            
+            // Display output
+            document.getElementById('coverLetterOutput').textContent = coverLetter;
+            document.getElementById('outputSection').classList.add('active');
+            document.getElementById('successMessage').classList.add('active');
+            
+            // Scroll to output
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Hide success message after 3 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('active');
+            }, 3000);
+        }
+        
+        function generateProfessionalTemplate(company, title, skills, note) {
+            const skillsText = skills ? ` My expertise in ${skills} ` : ' ';
+            const noteText = note ? `\n\n${note}` : '';
+            
+            return `Dear Hiring Manager,
+
+I am writing to express my strong interest in the ${title} position at ${company}. With over 7 years of professional experience in full-stack development specializing in PHP, Laravel, CodeIgniter, React, and MySQL, I am confident in my ability to contribute effectively to your development team.
+
+In my current role as Senior PHP Full Stack Developer at ModeFinServer, I have successfully architected and delivered enterprise management solutions serving 100+ users across multiple business units including Sales, HR, Finance, and IT modules. My technical expertise encompasses building scalable REST APIs, implementing role-based access control (RBAC), designing optimized database schemas, and delivering responsive frontend solutions.${skillsText}aligns well with the requirements of this role.
+
+Key highlights of my experience include:
+• Reduced manual tracking by 30-40% through automated workflow solutions
+• Improved query performance by 40% through database optimization
+• Delivered 10+ major enterprise modules independently
+• Strong proficiency in MVC architecture, API security, and session management${noteText}
+
+I am particularly drawn to ${company} and excited about the opportunity to bring my technical skills and problem-solving abilities to your team. I am available for immediate interview and can join within 15-30 days.
+
+Thank you for considering my application. I look forward to discussing how I can contribute to ${company}'s success.
+
+Best regards,
+Bhuvanesh Anand
++91 6360865235
+bhuvneshanand28@gmail.com
+linkedin.com/in/bhuvneshanand-95ab65125`;
+        }
+        
+        function generateEnthusiasticTemplate(company, title, skills, note) {
+            const skillsText = skills ? ` particularly excited about leveraging ${skills} ` : ' ';
+            const noteText = note ? `\n\n${note}` : '';
+            
+            return `Hi there!
+
+I'm thrilled to apply for the ${title} role at ${company}! With 7+ years of hands-on experience building scalable web applications with PHP, Laravel, CodeIgniter, React, and MySQL, I'm excited about the opportunity to contribute to your innovative team.
+
+What drives me is building solutions that make a real impact. At ModeFinServer, I architected an enterprise portal that transformed how 100+ employees across Sales, HR, Finance, and IT departments work daily—reducing manual tracking by 30-40% and boosting efficiency by 35%. I'm${skillsText}to solve complex challenges and deliver exceptional results.
+
+My approach combines strong technical skills (REST APIs, database optimization, responsive design) with a genuine passion for creating products that users love. Whether it's optimizing database queries for 40% better performance or implementing secure authentication systems, I thrive on turning technical challenges into elegant solutions.${noteText}
+
+${company} stands out to me because of your commitment to innovation and excellence. I'd love to bring my energy, technical expertise, and collaborative spirit to your team. I'm ready to dive in and can start within 15-30 days!
+
+Let's connect and discuss how I can help ${company} achieve its goals.
+
+Looking forward to hearing from you!
+
+Bhuvanesh Anand
++91 6360865235
+bhuvneshanand28@gmail.com
+linkedin.com/in/bhuvneshanand-95ab65125`;
+        }
+        
+        function generateResultsTemplate(company, title, skills, note) {
+            const skillsText = skills ? ` My proficiency in ${skills} has been instrumental in delivering these outcomes.` : '';
+            const noteText = note ? `\n\n${note}` : '';
+            
+            return `Dear ${company} Team,
+
+I'm applying for the ${title} position with a proven track record of delivering measurable business impact through technical excellence.
+
+RESULTS & IMPACT:
+✓ Built enterprise portal serving 100+ users → 30-40% reduction in manual tracking
+✓ Optimized database architecture → 40% improvement in query performance
+✓ Delivered 10+ major modules independently → 35% increase in operational efficiency
+✓ Designed scalable REST APIs with secure authentication → Zero security breaches
+
+TECHNICAL EXPERTISE:
+7+ years specializing in PHP, Laravel, CodeIgniter, React, MySQL, REST APIs, MVC architecture, database optimization, and responsive frontend development.${skillsText}${noteText}
+
+WHY ${company}:
+I'm drawn to organizations that value innovation and technical excellence. Your reputation for building quality products aligns perfectly with my commitment to delivering scalable, efficient solutions that drive business results.
+
+AVAILABILITY:
+Immediate for interviews | Can join within 15-30 days
+
+I'd welcome the opportunity to discuss how my results-oriented approach can contribute to ${company}'s continued success.
+
+Best regards,
+Bhuvanesh Anand
+Senior Full Stack Developer
++91 6360865235 | bhuvneshanand28@gmail.com
+linkedin.com/in/bhuvneshanand-95ab65125`;
+        }
+        
+        function generateConciseTemplate(company, title, skills, note) {
+            const skillsText = skills ? ` with strong expertise in ${skills}` : '';
+            const noteText = note ? ` ${note}` : '';
+            
+            return `Hello,
+
+I'm applying for the ${title} role at ${company}.
+
+QUALIFICATIONS:
+• 7+ years Full Stack Development (PHP, Laravel, CodeIgniter, React, MySQL)
+• Built enterprise solutions for 100+ users, reducing manual work by 30-40%
+• Expert in REST APIs, database optimization, MVC architecture, RBAC${skillsText}
+• Improved system performance by 40% through query optimization
+• Delivered 10+ major modules independently${noteText}
+
+AVAILABILITY: Immediate for interviews | Start within 15-30 days
+
+Resume attached. Happy to discuss how I can contribute to ${company}.
+
+Best regards,
+Bhuvanesh Anand
++91 6360865235
+bhuvneshanand28@gmail.com
+linkedin.com/in/bhuvneshanand-95ab65125`;
+        }
+        
+        function copyCoverLetter() {
+            const coverLetter = document.getElementById('coverLetterOutput').textContent;
+            
+            navigator.clipboard.writeText(coverLetter).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                btn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '#28a745';
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy. Please select the text and copy manually.');
+            });
+        }
+        
+        function resetForm() {
+            document.getElementById('companyName').value = '';
+            document.getElementById('jobTitle').value = '';
+            document.getElementById('templateStyle').value = '';
+            document.getElementById('specificSkills').value = '';
+            document.getElementById('additionalNote').value = '';
+            document.getElementById('outputSection').classList.remove('active');
+            
+            // Reset template card highlights
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.style.borderColor = 'transparent';
+            });
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

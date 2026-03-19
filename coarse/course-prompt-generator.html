@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Prompt Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a40;
+    --gold: #c9a227;
+    --gold-light: #f0c84a;
+    --gold-dim: rgba(201,162,39,0.15);
+    --purple: #7c4dff;
+    --purple-dim: rgba(124,77,255,0.12);
+    --fe: #38bdf8;
+    --fe-dim: rgba(56,189,248,0.1);
+    --be: #4ade80;
+    --be-dim: rgba(74,222,128,0.1);
+    --text: #e8e0d0;
+    --muted: #7a7a9a;
+    --glow: 0 0 20px rgba(201,162,39,0.3), 0 0 60px rgba(201,162,39,0.1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(56,189,248,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,162,39,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(74,222,128,0.03) 0%, transparent 60%),
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.35) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 45%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 20%, rgba(255,255,255,0.28) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.18) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 35%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,0.15) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 85%, rgba(255,255,255,0.22) 0%, transparent 100%),
+      radial-gradient(1px 1px at 82% 12%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Header ── */
+  header { text-align: center; margin-bottom: 52px; }
+  .sigil {
+    width: 68px; height: 68px;
+    margin: 0 auto 20px;
+    animation: spinSlow 20s linear infinite;
+  }
+  .sigil svg { width: 100%; height: 100%; }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: var(--glow);
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+  .subtitle {
+    margin-top: 10px; font-size: 0.82rem;
+    color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 24px auto 0; max-width: 300px;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.4; }
+  .divider-gem { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 8px var(--gold); flex-shrink: 0; }
+
+  /* ── Card shell ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .card:hover { border-color: rgba(201,162,39,0.25); }
+  .card:hover::before { opacity: 0.5; }
+  .card-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 18px; opacity: 0.85;
+  }
+
+  /* ── Category tabs ── */
+  .cat-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .cat-tab {
+    flex: 1; padding: 10px 14px;
+    border-radius: 9px; border: 1px solid var(--border);
+    background: transparent; cursor: pointer;
+    font-family: 'Cinzel', serif; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    transition: all 0.22s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .cat-tab[data-cat="frontend"] { color: var(--fe); }
+  .cat-tab[data-cat="backend"]  { color: var(--be); }
+  .cat-tab[data-cat="frontend"]:hover { border-color: var(--fe); background: var(--fe-dim); }
+  .cat-tab[data-cat="backend"]:hover  { border-color: var(--be); background: var(--be-dim); }
+  .cat-tab[data-cat="frontend"].active { border-color: var(--fe); background: var(--fe-dim); box-shadow: 0 0 16px rgba(56,189,248,0.15); }
+  .cat-tab[data-cat="backend"].active  { border-color: var(--be); background: var(--be-dim); box-shadow: 0 0 16px rgba(74,222,128,0.15); }
+  .cat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .cat-tab[data-cat="frontend"] .cat-dot { background: var(--fe); box-shadow: 0 0 5px var(--fe); }
+  .cat-tab[data-cat="backend"]  .cat-dot { background: var(--be); box-shadow: 0 0 5px var(--be); }
+
+  /* ── Language panels ── */
+  .lang-panel { display: none; }
+  .lang-panel.active { display: block; }
+
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 10px;
+  }
+  .lang-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .lang-card:hover { border-color: rgba(201,162,39,0.4); background: rgba(201,162,39,0.03); }
+  .lang-card.active { border-color: var(--gold); background: var(--gold-dim); box-shadow: 0 0 14px rgba(201,162,39,0.15); }
+  .lang-icon { font-size: 1.4rem; line-height: 1; }
+  .lang-name { font-size: 0.76rem; font-weight: 500; color: var(--muted); transition: color 0.2s; text-align: center; }
+  .lang-card:hover .lang-name { color: var(--text); }
+  .lang-card.active .lang-name { color: var(--gold); }
+
+  /* ── Custom input ── */
+  .custom-lang-row { margin-top: 14px; display: flex; gap: 10px; }
+  .custom-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; color: var(--text);
+    font-family: 'Raleway', sans-serif; font-size: 0.85rem; font-weight: 300;
+    outline: none; transition: border-color 0.2s;
+  }
+  .custom-input:focus { border-color: rgba(201,162,39,0.5); }
+  .custom-input::placeholder { color: var(--muted); }
+  .add-btn {
+    background: var(--gold-dim); border: 1px solid rgba(201,162,39,0.3);
+    border-radius: 8px; padding: 10px 18px; color: var(--gold);
+    font-family: 'Raleway', sans-serif; font-size: 0.82rem; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .add-btn:hover { background: rgba(201,162,39,0.25); }
+
+  /* ── Framework section ── */
+  .fw-section {
+    margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .fw-section.visible { display: block; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  .fw-label {
+    font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .fw-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .fw-toggle input[type="checkbox"] {
+    appearance: none; width: 16px; height: 16px;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: transparent; cursor: pointer; position: relative; transition: all 0.2s;
+  }
+  .fw-toggle input[type="checkbox"]:checked { background: var(--gold); border-color: var(--gold); }
+  .fw-toggle input[type="checkbox"]:checked::after {
+    content: '✓'; position: absolute; top: -1px; left: 2px;
+    font-size: 11px; color: #0a0a0f; font-weight: 700;
+  }
+  .fw-toggle label { font-size: 0.8rem; color: var(--muted); cursor: pointer; transition: color 0.2s; }
+  .fw-toggle:hover label { color: var(--text); }
+
+  .fw-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fw-chip {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px;
+    color: var(--muted); font-family: 'Raleway', sans-serif; font-size: 0.78rem;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .fw-chip:hover { border-color: rgba(124,77,255,0.5); color: #c4b5fd; background: var(--purple-dim); }
+  .fw-chip.active { border-color: #7c4dff; color: #c4b5fd; background: var(--purple-dim); box-shadow: 0 0 10px rgba(124,77,255,0.15); }
+  .fw-chip .fw-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* ── Level ── */
+  .level-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .level-btn {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 10px; cursor: pointer; transition: all 0.25s; text-align: center;
+  }
+  .level-btn[data-level="basic"]        { --lc: #4ade80; }
+  .level-btn[data-level="intermediate"] { --lc: #60a5fa; }
+  .level-btn[data-level="expert"]       { --lc: #f87171; }
+  .level-name { font-family:'Cinzel',serif; font-size:0.82rem; letter-spacing:0.08em; display:block; margin-bottom:4px; color:var(--muted); }
+  .level-desc { font-size:0.7rem; color:var(--muted); line-height:1.4; }
+  .level-btn:hover { border-color:var(--lc); background: color-mix(in srgb, var(--lc) 8%, transparent); }
+  .level-btn:hover .level-name { color:var(--lc); }
+  .level-btn.active { border-color:var(--lc); background: color-mix(in srgb, var(--lc) 10%, transparent); box-shadow: 0 0 20px color-mix(in srgb, var(--lc) 20%, transparent); }
+  .level-btn.active .level-name { color:var(--lc); }
+  .level-btn.active .level-desc { color: color-mix(in srgb, var(--lc) 60%, var(--muted)); }
+
+  /* ── Prompt type ── */
+  .type-grid { display:flex; flex-wrap:wrap; gap:8px; }
+  .type-chip {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 20px; padding: 7px 16px;
+    color: var(--muted); font-family:'Raleway',sans-serif; font-size:0.8rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .type-chip:hover { border-color:rgba(201,162,39,0.4); color:var(--gold-light); background:var(--gold-dim); }
+  .type-chip.active { border-color:var(--gold); color:var(--gold-light); background:var(--gold-dim); }
+
+  /* ── Generate button ── */
+  .generate-wrap { text-align:center; margin:28px 0; }
+  .generate-btn {
+    background: linear-gradient(135deg,#8b6914,#c9a227,#8b6914);
+    background-size:200% 200%; border:none; border-radius:12px;
+    padding:16px 52px; font-family:'Cinzel',serif; font-size:1rem; font-weight:600;
+    letter-spacing:0.15em; color:#0a0a0f; cursor:pointer; transition:all 0.3s;
+    animation:shimmer 3s ease infinite;
+    box-shadow: 0 4px 20px rgba(201,162,39,0.3); text-transform:uppercase;
+  }
+  .generate-btn:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(201,162,39,0.45); }
+  .generate-btn:active { transform:translateY(0); }
+  @keyframes shimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  .sparkle { display:inline-block; margin-right:8px; animation:twinkle 1.5s ease infinite; }
+  @keyframes twinkle { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.85)} }
+
+  /* ── Output ── */
+  .output-section { display:none; animation:fadeSlideIn 0.5s ease forwards; }
+  .output-section.visible { display:block; }
+  @keyframes fadeSlideIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .output-card {
+    background: #0d0d14; border: 1px solid rgba(201,162,39,0.3);
+    border-radius: 14px; padding: 26px 30px; position: relative;
+    box-shadow: 0 0 40px rgba(201,162,39,0.06), inset 0 0 60px rgba(201,162,39,0.02);
+  }
+  .output-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap; }
+  .output-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .output-title { font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); opacity:0.8; }
+  .output-badge {
+    font-size:0.68rem; padding:3px 10px; border-radius:12px;
+    letter-spacing:0.08em; border:1px solid; font-family:'Cinzel',serif; text-transform:uppercase;
+  }
+  .badge-fe { color:var(--fe); border-color:rgba(56,189,248,0.3); background:var(--fe-dim); }
+  .badge-be { color:var(--be); border-color:rgba(74,222,128,0.3); background:var(--be-dim); }
+  .badge-fw { color:#c4b5fd; border-color:rgba(124,77,255,0.3); background:var(--purple-dim); }
+  .badge-custom { color:var(--gold); border-color:rgba(201,162,39,0.3); background:var(--gold-dim); }
+  .copy-btn {
+    background:var(--gold-dim); border:1px solid rgba(201,162,39,0.3);
+    border-radius:6px; padding:6px 14px; color:var(--gold);
+    font-family:'Raleway',sans-serif; font-size:0.75rem; cursor:pointer;
+    transition:all 0.2s; letter-spacing:0.05em; white-space:nowrap;
+  }
+  .copy-btn:hover { background:rgba(201,162,39,0.25); }
+  .copy-btn.copied { color:#4ade80; border-color:#4ade80; background:rgba(74,222,128,0.1); }
+  .prompt-text { font-size:0.9rem; line-height:1.85; color:var(--text); white-space:pre-wrap; }
+  .prompt-text .hl { color:var(--gold-light); font-weight:500; }
+  .output-card::before,.output-card::after { content:'✦'; position:absolute; color:var(--gold); opacity:0.3; font-size:0.7rem; }
+  .output-card::before { top:10px; left:14px; }
+  .output-card::after  { bottom:10px; right:14px; }
+
+  /* ── Error / loading ── */
+  .error-msg {
+    text-align:center; color:#f87171; font-size:0.85rem;
+    padding:14px; border:1px solid rgba(248,113,113,0.2);
+    border-radius:8px; background:rgba(248,113,113,0.05); display:none; margin-bottom:16px;
+  }
+  .error-msg.visible { display:block; }
+  .loading-dots { display:none; text-align:center; padding:16px; color:var(--gold); font-family:'Cinzel',serif; font-size:0.85rem; letter-spacing:0.1em; }
+  .loading-dots.visible { display:block; }
+  .loading-dots span { display:inline-block; animation:bounce 1.2s ease infinite; margin:0 2px; }
+  .loading-dots span:nth-child(2){animation-delay:0.2s}
+  .loading-dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+  @media(max-width:580px){
+    .card{padding:18px 16px}
+    .lang-grid{grid-template-columns:repeat(3,1fr)}
+    .level-row{grid-template-columns:1fr}
+    .cat-tabs{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="sigil">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="30" stroke="#c9a227" stroke-width="0.8" opacity="0.5"/>
+        <circle cx="32" cy="32" r="22" stroke="#c9a227" stroke-width="0.5" opacity="0.35"/>
+        <polygon points="32,6 37,26 58,26 41,38 48,58 32,46 16,58 23,38 6,26 27,26" stroke="#c9a227" stroke-width="0.7" fill="none" opacity="0.7"/>
+        <circle cx="32" cy="32" r="4" fill="#c9a227" opacity="0.6"/>
+      </svg>
+    </div>
+    <h1>Magic Prompt<br>Generator</h1>
+    <p class="subtitle">Frontend &amp; Backend · Languages &amp; Frameworks</p>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-gem"></div>
+      <div class="divider-line"></div>
+    </div>
+  </header>
+
+  <!-- Step 1 -->
+  <div class="card">
+    <div class="card-label">① Choose Category · Language · Framework</div>
+
+    <div class="cat-tabs">
+      <button class="cat-tab" data-cat="frontend" onclick="switchCat('frontend')">
+        <span class="cat-dot"></span>Frontend
+      </button>
+      <button class="cat-tab" data-cat="backend" onclick="switchCat('backend')">
+        <span class="cat-dot"></span>Backend
+      </button>
+    </div>
+
+    <div class="lang-panel" id="panel-frontend">
+      <div class="lang-grid" id="grid-frontend"></div>
+    </div>
+    <div class="lang-panel" id="panel-backend">
+      <div class="lang-grid" id="grid-backend"></div>
+    </div>
+
+    <div class="fw-section" id="fwSection">
+      <div class="fw-label">⬡ Select a Framework / Library (optional)</div>
+      <div class="fw-toggle">
+        <input type="checkbox" id="langOnly" onchange="toggleLangOnly(this)">
+        <label for="langOnly">Pure language only — no framework</label>
+      </div>
+      <div class="fw-grid" id="fwGrid"></div>
+    </div>
+
+    <div class="custom-lang-row">
+      <input class="custom-input" id="customLang" placeholder="Or type any other language / framework…">
+      <button class="add-btn" onclick="addCustomLang()">+ Use It</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="card">
+    <div class="card-label">② Select Mastery Level</div>
+    <div class="level-row">
+      <button class="level-btn" data-level="basic">
+        <span class="level-name">Basic</span>
+        <span class="level-desc">Syntax, fundamentals &amp; first programs</span>
+      </button>
+      <button class="level-btn" data-level="intermediate">
+        <span class="level-name">Intermediate</span>
+        <span class="level-desc">Patterns, real projects &amp; architecture</span>
+      </button>
+      <button class="level-btn" data-level="expert">
+        <span class="level-name">Expert</span>
+        <span class="level-desc">Internals, performance &amp; advanced patterns</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="card">
+    <div class="card-label">③ Prompt Style</div>
+    <div class="type-grid">
+      <button class="type-chip" data-type="tutorial">📖 Tutorial</button>
+      <button class="type-chip" data-type="challenge">⚔️ Challenge</button>
+      <button class="type-chip" data-type="project">🏗️ Project Idea</button>
+      <button class="type-chip" data-type="quiz">🧠 Quiz</button>
+      <button class="type-chip" data-type="cheatsheet">📜 Cheat Sheet</button>
+      <button class="type-chip" data-type="debug">🔍 Debug Exercise</button>
+      <button class="type-chip" data-type="comparison">⚖️ Comparison</button>
+      <button class="type-chip" data-type="roadmap">🗺️ Roadmap</button>
+    </div>
+  </div>
+
+  <div class="generate-wrap">
+    <button class="generate-btn" onclick="generatePrompt()">
+      <span class="sparkle">✦</span>Conjure Prompt<span class="sparkle" style="margin-left:8px;margin-right:0">✦</span>
+    </button>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="loading-dots" id="loadingDots">Weaving the prompt<span>.</span><span>.</span><span>.</span></div>
+
+  <div class="output-section" id="outputSection">
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-meta">
+          <span class="output-title">✦ Your Magic Prompt</span>
+          <span class="output-badge" id="catBadge"></span>
+          <span class="output-badge badge-fw" id="fwBadge" style="display:none"></span>
+        </div>
+        <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">Copy</button>
+      </div>
+      <div class="prompt-text" id="promptText"></div>
+    </div>
+  </div>
+
+</div>
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const langData = {
+  frontend: [
+    { name:'HTML & CSS',    icon:'🌐', fw:['Tailwind CSS','Bootstrap 5','Sass/SCSS','CSS Modules','PostCSS','Bulma'] },
+    { name:'JavaScript',    icon:'⚡', fw:['React','Vue.js','Angular','Svelte','Solid.js','Alpine.js','Lit'] },
+    { name:'TypeScript',    icon:'🔷', fw:['React + TS','Next.js','Angular','Nuxt','SvelteKit','Astro'] },
+    { name:'React',         icon:'⚛️', fw:['Next.js','Remix','React Native','Vite','Gatsby','Expo'] },
+    { name:'Vue.js',        icon:'💚', fw:['Nuxt.js','Quasar','VitePress','Vuetify','Pinia','Vue Router'] },
+    { name:'Angular',       icon:'🔴', fw:['Angular Material','Nx','Ionic','Angular Universal','NgRx'] },
+    { name:'Svelte',        icon:'🔥', fw:['SvelteKit','Routify','Elder.js','Svelte Native','Vite + Svelte'] },
+    { name:'Astro',         icon:'🚀', fw:['Starlight','Astro + React','Astro + Vue','Astro + Svelte','Content Collections'] },
+    { name:'WebAssembly',   icon:'🧩', fw:['Rust + WASM','AssemblyScript','Emscripten','Blazor','wasm-bindgen'] },
+    { name:'Three.js',      icon:'🎮', fw:['React Three Fiber','Drei','Babylon.js','A-Frame','Cannon.js'] },
+  ],
+  backend: [
+    { name:'Python',        icon:'🐍', fw:['Django','FastAPI','Flask','SQLAlchemy','Celery','Pydantic','Tornado'] },
+    { name:'JavaScript',    icon:'⚡', fw:['Node.js','Express','Fastify','NestJS','Hono','tRPC','Koa'] },
+    { name:'TypeScript',    icon:'🔷', fw:['NestJS','tRPC','Bun','Deno','Fastify + TS','Hono + TS'] },
+    { name:'Java',          icon:'☕', fw:['Spring Boot','Quarkus','Micronaut','Jakarta EE','Vert.x','Dropwizard'] },
+    { name:'Go',            icon:'🐹', fw:['Gin','Echo','Fiber','Chi','gRPC','Buffalo','Gorilla Mux'] },
+    { name:'Rust',          icon:'🦀', fw:['Actix Web','Axum','Rocket','Warp','Tower','Tokio','Tonic'] },
+    { name:'C#',            icon:'💜', fw:['ASP.NET Core','Minimal API','Blazor Server','Orleans','SignalR','MassTransit'] },
+    { name:'PHP',           icon:'🐘', fw:['Laravel','Symfony','Slim','WordPress','Lumen','CodeIgniter','Livewire'] },
+    { name:'Ruby',          icon:'💎', fw:['Ruby on Rails','Sinatra','Hanami','Grape','Sorbet','Sidekiq'] },
+    { name:'Kotlin',        icon:'🎯', fw:['Ktor','Spring Boot','Exposed','Javalin','Micronaut','Quarkus'] },
+    { name:'Swift',         icon:'🐦', fw:['Vapor','Hummingbird','Perfect','Kitura','Leaf'] },
+    { name:'Scala',         icon:'🌀', fw:['Play Framework','Akka','ZIO','http4s','Cats Effect','Tapir'] },
+    { name:'Elixir',        icon:'💧', fw:['Phoenix','LiveView','Ecto','Oban','Broadway','Plug'] },
+    { name:'Haskell',       icon:'λ', fw:['Servant','Yesod','Scotty','Warp','Persistent','Conduit'] },
+  ]
+};
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let selectedCat   = null;
+let selectedLang  = null;
+let selectedFw    = null;
+let selectedLevel = null;
+let selectedType  = null;
+let langOnlyMode  = false;
+
+// ═══════════════════════════════════════════════
+//  BUILD GRIDS
+// ═══════════════════════════════════════════════
+function buildGrids() {
+  ['frontend','backend'].forEach(cat => {
+    const grid = document.getElementById('grid-'+cat);
+    langData[cat].forEach(l => {
+      const btn = document.createElement('button');
+      btn.className = 'lang-card';
+      btn.dataset.cat = cat; btn.dataset.lang = l.name;
+      btn.innerHTML = `<span class="lang-icon">${l.icon}</span><span class="lang-name">${l.name}</span>`;
+      btn.addEventListener('click', () => selectLang(cat, l.name, btn));
+      grid.appendChild(btn);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  INTERACTIONS
+// ═══════════════════════════════════════════════
+function switchCat(cat) {
+  selectedCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.toggle('active', t.dataset.cat===cat));
+  document.querySelectorAll('.lang-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+cat).classList.add('active');
+  document.querySelectorAll('.lang-card').forEach(c => c.classList.remove('active'));
+  selectedLang = null; selectedFw = null;
+  hideFw();
+}
+
+function selectLang(cat, name, btn) {
+  document.querySelectorAll('.lang-card').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  selectedLang = name; selectedFw = null; langOnlyMode = false;
+  buildFwSection(cat, name);
+}
+
+function buildFwSection(cat, name) {
+  const entry = langData[cat].find(l => l.name === name);
+  if (!entry || !entry.fw.length) { hideFw(); return; }
+  const fwGrid = document.getElementById('fwGrid');
+  fwGrid.innerHTML = '';
+  document.getElementById('langOnly').checked = false;
+  entry.fw.forEach(fw => {
+    const chip = document.createElement('button');
+    chip.className = 'fw-chip'; chip.dataset.fw = fw;
+    chip.innerHTML = `<span class="fw-dot"></span>${fw}`;
+    chip.addEventListener('click', () => {
+      if (langOnlyMode) return;
+      document.querySelectorAll('.fw-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active'); selectedFw = fw;
+    });
+    fwGrid.appendChild(chip);
+  });
+  document.getElementById('fwSection').classList.add('visible');
+}
+
+function hideFw() { document.getElementById('fwSection').classList.remove('visible'); }
+
+function toggleLangOnly(cb) {
+  langOnlyMode = cb.checked;
+  document.querySelectorAll('.fw-chip').forEach(c => {
+    c.classList.remove('active');
+    c.style.opacity = langOnlyMode ? '0.3' : '1';
+    c.style.pointerEvents = langOnlyMode ? 'none' : 'auto';
+  });
+  if (langOnlyMode) selectedFw = null;
+}
+
+function addCustomLang() {
+  const inp = document.getElementById('customLang');
+  const val = inp.value.trim(); if (!val) return;
+  document.querySelectorAll('.lang-card').forEach(c => c.classList.remove('active'));
+  selectedLang = val; selectedFw = null;
+  if (!selectedCat) selectedCat = 'custom';
+  hideFw();
+  inp.style.borderColor = 'rgba(201,162,39,0.7)';
+  setTimeout(() => inp.style.borderColor = '', 1600);
+}
+
+document.querySelectorAll('.level-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); selectedLevel = btn.dataset.level;
+  });
+});
+document.querySelectorAll('.type-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active'); selectedType = chip.dataset.type;
+  });
+});
+
+// ═══════════════════════════════════════════════
+//  PROMPT TEMPLATES
+// ═══════════════════════════════════════════════
+function subj() {
+  return (selectedFw && !langOnlyMode) ? `${selectedLang} with ${selectedFw}` : selectedLang;
+}
+
+const T = {
+  basic: {
+    tutorial: s => `Act as an expert ${s} teacher for absolute beginners. Create a friendly, step-by-step tutorial covering:
+
+1. Setting up the ${s} development environment (install, editor, first run)
+2. Core concepts and syntax: variables, data types, and basic operations
+3. Control flow: conditionals and loops with real examples
+4. Functions / components: declaring, calling, and passing data
+5. A "Hello World" project expanded into something more interesting
+
+For each section:
+- Explain the concept in plain English first
+- Show a minimal code example with comments
+- Add a "Try it yourself" micro-challenge
+- Highlight one common beginner mistake to avoid
+
+Tone: encouraging, conversational, never condescending. End with 3 concrete next steps.`,
+
+    challenge: s => `Generate 5 beginner-friendly ${s} coding challenges. Format for each:
+
+**Challenge #N — [Creative Name]**
+🎯 Goal: [one-sentence objective]
+📋 Instructions: [2–3 sentence task description]
+💡 Hint: [small nudge without giving away the answer]
+✅ Expected output: [what the correct solution produces]
+
+Topics: basic syntax, string/data manipulation, a loop task, a conditional, a small function. Make them thematic and fun — not dry textbook exercises.`,
+
+    project: s => `Suggest 5 beginner ${s} project ideas that are actually fun to build. For each:
+
+🏗️ Project Name
+📝 What it does (1–2 sentences)
+🔧 Key ${s} concepts practiced (3–4 bullet points)
+📦 Required dependencies (keep minimal)
+🚀 First 3 steps to start building
+⬆️ One stretch goal to add once the basics work`,
+
+    quiz: s => `Create a 10-question multiple-choice quiz on foundational ${s} knowledge. Each question gets 4 options (A–D). After all 10 questions provide an answer key with a one-sentence explanation for each. Distribute questions: data types (2), operators & expressions (2), conditionals (2), loops (2), functions (2).`,
+
+    cheatsheet: s => `Create a concise ${s} beginner cheat sheet with these sections:
+
+1. Setup & first run — install command, run command, hello world
+2. Data types & variables — syntax for each type with a one-liner example
+3. Operators — arithmetic, comparison, logical (short table)
+4. Control flow — if/else, for loop, while loop templates
+5. Functions / components — declare and call syntax
+6. Top 8 patterns — most common patterns in real ${s} code
+7. Common pitfalls — 5 mistakes every beginner makes
+
+Format for quick scanning: short code blocks, minimal prose, clear labels.`,
+
+    debug: s => `Create 5 beginner ${s} debug exercises. For each:
+
+🔍 Exercise #N
+\`\`\`
+[5–15 lines of buggy code]
+\`\`\`
+❓ What it should do:
+🐛 Bug type hint (off-by-one / typo / type mismatch / syntax / logic):
+
+At the end reveal all corrected solutions with a one-line explanation of each fix.`,
+
+    comparison: s => `Write a beginner-friendly comparison of ${s} vs. one closely related technology. Cover: philosophy & use cases, syntax side-by-side (hello world + a loop + a function), ecosystem & tooling, learning curve, and when to choose each. End with a 2-sentence recommendation for a typical beginner.`,
+
+    roadmap: s => `Design a 90-day beginner learning roadmap for ${s}. Structure by week with theme, topics, and a daily practice goal. Include a mini-project at the end of each month. List 3 free + 2 paid resources (name, type, why). End with a checklist: "I'm ready for intermediate when I can…"`
+  },
+
+  intermediate: {
+    tutorial: s => `You are a senior ${s} developer writing a tutorial to take developers from basics to professional-level. Cover:
+
+1. Idiomatic ${s} — style guide, naming conventions, community best practices
+2. Error handling — patterns beyond basics, custom error types, error propagation
+3. Data structures & algorithms — when to use what in ${s}, with practical examples
+4. Modularity & project structure — files, modules, dependency injection patterns
+5. Async & I/O — promises/async-await/goroutines (whichever applies), streaming, timeouts
+6. Testing — unit tests, mocking, integration tests, test coverage in ${s}
+7. Performance basics — profiling, common bottlenecks, 5 quick wins
+
+Each section: concept explanation → real-world code example → common pattern → one gotcha to avoid. Close with a complete mini-project that ties all 7 topics together.`,
+
+    challenge: s => `Generate 6 intermediate ${s} challenges each solvable in 30–60 minutes. For each:
+
+**Challenge #N — [Evocative Name]**
+🎯 Objective:
+📋 Requirements: [3–5 numbered specifics]
+🔒 Constraints: [complexity or environment]
+💡 Approach hint: [algorithm or pattern — no spoilers]
+✅ Test cases: [3 input → output pairs]
+⭐ Bonus: [harder optional extension]
+
+Topics: higher-order functions, OOP design, regex/parsing, async patterns, custom sorting, state management.`,
+
+    project: s => `Propose 5 intermediate ${s} portfolio projects. For each:
+
+🏗️ Project Name
+📝 What it does (2–3 sentences)
+🧩 Architecture overview (main components)
+🔧 Key ${s} concepts applied
+📦 Libraries used — justify each choice
+🗄️ Data persistence approach
+🚀 4–5 ordered implementation milestones
+📸 What you'd demo in 2 minutes`,
+
+    quiz: s => `Create a 12-question intermediate ${s} assessment. Mix: multiple-choice, true/false, "predict the output". For each question give the correct answer and a 2–4 sentence explanation of why other options fail. Topics: closures/scope, OOP/composition, standard library, error handling, concurrency/async, performance. Tag each ⚡ Moderate or 🔥 Hard.`,
+
+    cheatsheet: s => `Create an intermediate ${s} reference sheet (dense, scannable — reference not tutorial):
+
+1. Advanced patterns — composition, decorators, factories, dependency injection
+2. Async & concurrency primitives — syntax + when-to-use guide
+3. Error handling — idiomatic propagation and recovery patterns
+4. Testing patterns — unit, integration, mocking, snapshot
+5. Performance tips — 6 quick wins with before/after code
+6. Standard library gold — 10 underused but powerful built-ins with examples
+7. State management — common ${s}-ecosystem solutions`,
+
+    debug: s => `Create 5 intermediate ${s} debugging scenarios (15–30 lines each). For each:
+
+🔍 Scenario #N — [Realistic context, e.g. "checkout service race condition"]
+\`\`\`
+[Realistic, real-looking code with a subtle bug]
+\`\`\`
+❓ Observed behavior:
+✅ Expected behavior:
+🔬 Systematic diagnosis strategy:
+
+Bug types: async timing issue, mutable state aliasing, off-by-one in complex logic, unhandled edge case, unexpected type coercion. Reveal full solutions and explanations after all 5.`,
+
+    comparison: s => `Write an intermediate comparison of ${s} vs. two technologies used for similar tasks. Cover: concurrency model (with code), type system, error handling philosophy, standard library breadth, performance profile, interoperability. Decision matrix: 5 use-case rows × 3 tech columns, rated ✅ / ⚠️ / ❌. Conclude with a nuanced "choose X when…" guide.`,
+
+    roadmap: s => `Build a 6-month intermediate ${s} mastery plan:
+- Months 1–2: Solidify & standardize (refactor old code, read open-source codebases, first PR)
+- Months 3–4: Build real systems (REST API + DB + tests + CI/CD + deploy)
+- Months 5–6: Deepen & specialize (pick a ${s} niche, contribute a non-trivial PR, write a technical blog post)
+
+Include: reading list, community resources, and measurable progress checkpoints each month.`
+  },
+
+  expert: {
+    tutorial: s => `You are a ${s} core contributor writing a deep-dive guide for senior engineers. Cover:
+
+1. Runtime / compiler internals — how ${s} actually executes, compilation pipeline, AST
+2. Memory model — heap, stack, GC internals or ownership mechanics, memory layout, alignment
+3. Metaprogramming — macros, code generation, reflection, compile-time computation
+4. Concurrency deep-dive — lock-free data structures, memory ordering, async runtime internals
+5. Performance engineering — profiling, benchmarking, inlining, cache-line awareness, SIMD
+6. Unsafe / low-level access — when and how to use it responsibly, undefined behavior traps
+7. Tooling & build system internals — custom lints, plugins, incremental compilation, LTO/PGO
+
+Structure: theory → implementation detail → production case study → when NOT to use this. Cite language specs, compiler source, or RFCs where relevant.`,
+
+    challenge: s => `Design 5 expert-level ${s} engineering challenges worthy of a staff-level interview. For each:
+
+**Challenge #N — [Domain name, e.g. "Lock-Free Bounded Queue"]**
+🎯 Problem statement: [Rigorous, 3–5 sentences]
+📐 Functional requirements:
+📐 Non-functional targets: [throughput, latency p99, memory cap]
+🔒 Constraints: [language version, banned libs for core logic]
+💡 ${s}-specific technique hints:
+📊 Evaluation rubric: correctness → performance → idiom → edge cases
+🧪 Adversarial test scenarios: [3 inputs that break naive solutions]`,
+
+    project: s => `Propose 4 expert-level ${s} projects demonstrating genuine systems mastery:
+
+🏗️ Project Name
+🔬 What makes it hard (technical depth)
+🏛️ Architecture (components, data flow, concurrency model)
+⚡ Performance targets (specific, measurable)
+🧩 ${s} mastery this demonstrates
+📚 Prerequisite reading (papers, RFCs, specs)
+🚀 6–8 ordered implementation milestones
+📈 How to benchmark and prove correctness`,
+
+    quiz: s => `Create a 15-question expert ${s} assessment:
+- 5 "explain this output and why" questions with non-obvious behavior
+- 5 open-ended architectural design questions with model answers
+- 5 "what's wrong, how do you fix it for production?" optimization questions
+
+For every question: correct answer, spec or RFC reference, 2 follow-up interview questions a principal engineer would ask, and the most common wrong answer explained.`,
+
+    cheatsheet: s => `Create an expert ${s} reference for performance-critical, systems-level work:
+
+1. Memory layout & alignment — struct packing, padding rules, alignment attributes, cache lines
+2. Compiler hints — inline, branch prediction, volatile, restrict, intrinsics
+3. Atomic & concurrency primitives — all memory orderings with precise when-to-use guidance
+4. Advanced type system — variance, phantom types, higher-kinded types, GADTs, effect types
+5. Unsafe / FFI — raw pointers, transmute, C ABI, safety invariants, aliasing rules
+6. Build & link — conditional compilation, LTO, PGO, profile-guided inlining, binary size
+7. Profiling toolkit — flamegraph, perf stat, sanitizers, heap profiler, valgrind commands
+
+Bonus: complexity guarantees for all stdlib collections + a "never do this in production" red list.`,
+
+    debug: s => `Create 5 expert-level ${s} production incident debugging challenges (30–50 lines each). For each:
+
+🔍 Incident #N — [Realistic title, e.g. "Memory growth in payment processing service"]
+Context: [3–4 sentences describing the system and symptoms]
+\`\`\`
+[Complex, realistic production-like code]
+\`\`\`
+📊 Observable symptoms: [metrics, logs — not the root cause]
+🔬 Recommended investigation tools: [perf, eBPF, sanitizers, heap profiler, etc.]
+🧠 Systematic diagnosis approach: [step-by-step methodology without revealing the answer]
+
+Bug categories: data race under load, memory leak via reference cycle, undefined behavior, false sharing, compiler optimization clashing with async. Full post-mortem (root cause + fix + prevention + monitoring) after all 5.`,
+
+    comparison: s => `Write a deep technical comparison of ${s} vs. two languages at equal sophistication, targeting language and platform engineers. Cover: type system expressiveness (theory), memory & ownership models (formal semantics), concurrency semantics (happens-before, consistency models), compilation model (separate vs. whole-program, incremental), ABI stability & versioning policy, metaprogramming hygiene (hygienic macros, reflection trade-offs), ecosystem maturity & supply chain security. Reference academic papers and RFCs. Conclude with a brutally honest assessment of ${s}'s open problems and known weaknesses.`,
+
+    roadmap: s => `Design a 12-month expert ${s} mastery plan:
+
+Q1 — Compiler & Runtime Mastery: Read the ${s} spec, implement a toy interpreter or subset compiler, contribute a bug fix to the standard library, write detailed notes on what surprised you.
+
+Q2 — Systems & Performance: Build a high-performance networked service with specific p99 latency and throughput targets, profile and optimize until targets are met, publish benchmark methodology and results.
+
+Q3 — Specialization & Contribution: Deeply master one ${s} domain (networking, data, WASM, etc.), land a significant library PR or draft a language RFC, give a lightning talk or write a technical deep-dive.
+
+Q4 — Thought Leadership: Deliver a conference talk, mentor two intermediate developers, publish open benchmarks comparing ${s} approaches, and document lessons learned for the community.
+
+Include: PLT / CS academic reading list, top ${s} engineers to follow, and objective metrics to validate genuine expert-level mastery.`
+  }
+};
+
+// ═══════════════════════════════════════════════
+//  GENERATE
+// ═══════════════════════════════════════════════
+function showErr(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg; el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 3500);
+}
+
+function generatePrompt() {
+  document.getElementById('errorMsg').classList.remove('visible');
+  if (!selectedLang)  { showErr('Please select or enter a language.'); return; }
+  if (!selectedLevel) { showErr('Please select a mastery level.'); return; }
+  if (!selectedType)  { showErr('Please choose a prompt style.'); return; }
+
+  const loadEl = document.getElementById('loadingDots');
+  const outEl  = document.getElementById('outputSection');
+  loadEl.classList.add('visible');
+  outEl.classList.remove('visible');
+
+  setTimeout(() => {
+    loadEl.classList.remove('visible');
+    const fn = T[selectedLevel]?.[selectedType];
+    if (!fn) { showErr('This combination is not yet supported. Try another style.'); return; }
+
+    const s = subj();
+    const text = fn(s);
+
+    const promptEl = document.getElementById('promptText');
+    promptEl.textContent = text;
+
+    // Highlight subject
+    const esc = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    promptEl.innerHTML = promptEl.innerHTML.replace(
+      new RegExp(esc, 'g'), `<span class="hl">${s}</span>`
+    );
+
+    // Badges
+    const catBadge = document.getElementById('catBadge');
+    const fwBadge  = document.getElementById('fwBadge');
+    if (selectedCat === 'frontend') {
+      catBadge.textContent = '⚡ Frontend'; catBadge.className = 'output-badge badge-fe';
+    } else if (selectedCat === 'backend') {
+      catBadge.textContent = '🗄️ Backend'; catBadge.className = 'output-badge badge-be';
+    } else {
+      catBadge.textContent = '✦ Custom'; catBadge.className = 'output-badge badge-custom';
+    }
+    if (selectedFw && !langOnlyMode) {
+      fwBadge.textContent = '🔮 ' + selectedFw; fwBadge.style.display = '';
+    } else { fwBadge.style.display = 'none'; }
+
+    outEl.classList.remove('visible');
+    void outEl.offsetWidth;
+    outEl.classList.add('visible');
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied');
+  }, 800);
+}
+
+function copyPrompt() {
+  navigator.clipboard.writeText(document.getElementById('promptText').textContent).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+buildGrids();
+switchCat('frontend');
+</script>
+</body>
+</html>
